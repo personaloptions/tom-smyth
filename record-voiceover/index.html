@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Voiceover recorder · Manager Pathway intro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0d1320;--card:#161e30;--ink:#eef0f4;--mute:#a3a9b6;--acc:#e9a800;--red:#e0322b;--ok:#0f9d58}
+*{box-sizing:border-box}
+body{margin:0;background:var(--navy);color:var(--ink);font:16px/1.5 Overpass,Helvetica,Arial,sans-serif}
+.stripe{display:flex;height:6px}.stripe i{flex:1}
+main{max-width:900px;margin:0 auto;padding:20px 16px 80px}
+h1{font-size:clamp(26px,5vw,38px);font-weight:900;line-height:1.1;margin:10px 0 8px}
+p{color:var(--mute);margin:0 0 12px}
+.tip{background:var(--card);border-left:5px solid var(--acc);padding:12px 16px;border-radius:10px;margin:14px 0}
+.tip b{color:var(--ink)}
+.stage{background:var(--navy);padding:10px 0;scroll-margin-top:6px}
+video{width:100%;border-radius:14px;display:block;background:#000}
+.prompt{min-height:84px;margin-top:10px;padding:14px 18px;border-radius:14px;background:var(--card);font-size:clamp(20px,4.4vw,28px);font-weight:800;line-height:1.25;display:flex;align-items:center;gap:14px}
+.prompt.rec{outline:4px solid var(--red)}
+.prompt .cd{flex:none;font-size:36px;color:var(--acc);min-width:1.2em;text-align:center}
+.bar{height:6px;background:#2c313c;border-radius:3px;margin-top:8px;overflow:hidden}.bar span{display:block;height:100%;width:0;background:var(--red)}
+ol{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px}
+li{background:var(--card);border-radius:14px;padding:14px 16px;border:2px solid transparent}
+li.done{border-color:#0f9d5888}
+li.active{border-color:var(--acc)}
+.top{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.num{font-weight:900;color:var(--acc)}
+.time{font-size:13px;color:var(--mute)}
+.txt{font-size:18px;font-weight:700;margin:4px 0 10px}
+textarea{width:100%;font:inherit;font-size:16px;background:#0d1320;color:var(--ink);border:1px solid #2c313c;border-radius:8px;padding:8px;margin-bottom:10px;display:none}
+li.edit textarea{display:block}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:700 15px Overpass,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid #ffffff44;background:transparent;color:var(--ink);cursor:pointer}
+button.rec{background:var(--red);border-color:var(--red)}
+button.go{background:var(--acc);border-color:var(--acc);color:#14171f}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
+.state{font-size:14px;font-weight:700;margin-left:auto}
+.state.ok{color:var(--ok)}
+.final{margin-top:24px;background:var(--card);border-radius:14px;padding:18px}
+.final h2{margin:0 0 6px;font-size:22px}
+#msg{min-height:1.5em;font-weight:700;color:var(--acc);margin-top:10px}
+</style>
+</head>
+<body>
+<div class="stripe" aria-hidden="true"><i style="background:#e9a800"></i><i style="background:#1a5fd0"></i><i style="background:#e0322b"></i><i style="background:#8a3ffc"></i><i style="background:#0f9d58"></i><i style="background:#f07c12"></i><i style="background:#0a9fb0"></i><i style="background:#9a5b2e"></i><i style="background:#64748b"></i><i style="background:#e0408a"></i></div>
+<main>
+  <h1>Record the voiceover</h1>
+  <p>Record one line at a time. The video plays its scene silently while you speak, with a 3-2-1 countdown first. Listen back, and retake any line as often as you like. When every line has a tick, send me the finished file.</p>
+  <div class="tip"><b>For the best sound:</b> a quiet room with soft furnishings, phone about a hand's width from your mouth, and speak a little slower than feels natural. Allow the microphone when your browser asks.</div>
+
+  <div class="stage">
+    <video id="vid" src="intro.mp4" playsinline preload="auto" muted></video>
+    <div class="prompt" id="prompt" aria-live="polite"><span class="cd" id="cd"></span><span id="ptxt">Pick a line below and press Record.</span></div>
+    <div class="bar"><span id="prog"></span></div>
+  </div>
+
+  <ol id="lines"></ol>
+
+  <div class="final">
+    <h2>When you're happy with every line</h2>
+    <p>Preview plays the whole video with your voice and the music. Send creates one audio file with every line in the right place.</p>
+    <div class="btns">
+      <button id="preview">Preview the whole video</button>
+      <button id="send" class="go">Send my voiceover</button>
+      <button id="dl">Download the file</button>
+    </div>
+    <div id="msg" role="status"></div>
+  </div>
+</main>
+<script>
+{
+const LINES=[
+ {t:0.8, max:4,   s:"This is the Manager Pathway Map, with Tom Smyth."},
+ {t:4.85,max:6,   s:"Every skill a manager needs, laid out like a transit map, from day one to advanced."},
+ {t:10.95,max:6.3,s:"Choose your journey: individual contributor, new manager, or manager of managers."},
+ {t:17.45,max:4.4,s:"Tap any station to see what it covers."},
+ {t:22.45,max:6.2,s:"Then work back from what you're seeing. Tick what you'd like more of, or less of, in your team."},
+ {t:28.85,max:5.3,s:"The map lights up where it matters most."},
+ {t:34.35,max:7.2,s:"You get a clear, ranked focus: the outcome your workshop should deliver."},
+ {t:41.75,max:6.8,s:"Then I build a practical workshop around exactly those skills."},
+ {t:48.75,max:5.2,s:"Find your focus, and build it with me."}
+];
+const TOTAL=54.4;
+const $=id=>document.getElementById(id);
+const vid=$('vid'),ol=$('lines'),ptxt=$('ptxt'),cd=$('cd'),prog=$('prog'),prompt=$('prompt'),msg=$('msg');
+const takes=new Array(LINES.length).fill(null); // {blob,url,buf}
+let stream=null,busy=false,actx=null;
+const fmt=s=>{s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function draw(){
+ ol.innerHTML=LINES.map((l,i)=>`<li data-i="${i}" class="${takes[i]?'done':''}">
+  <div class="top"><span class="num">Line ${i+1}</span><span class="time">starts at ${fmt(l.t)} · about ${Math.round(l.max)} seconds</span><span class="state ${takes[i]?'ok':''}">${takes[i]?'✓ Recorded':'Not recorded'}</span></div>
+  <div class="txt">${esc(l.s)}</div>
+  <textarea aria-label="Edit line ${i+1}">${esc(l.s)}</textarea>
+  <div class="btns">
+   <button class="rec" data-a="rec">${takes[i]?'Retake':'Record'}</button>
+   <button data-a="play" ${takes[i]?'':'disabled'}>Listen back</button>
+   <button data-a="scene">Watch scene</button>
+   <button data-a="edit">Edit words</button>
+  </div></li>`).join('');
+}
+draw();
+function ctx(){if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx}
+async function mic(){
+ if(stream)return stream;
+ stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true}});
+ return stream;
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function segEnd(i){return i+1<LINES.length?LINES[i+1].t-0.35:TOTAL}
+async function playScene(i,withVoice){document.querySelector('.stage').scrollIntoView({behavior:'smooth',block:'start'});
+ const l=LINES[i];vid.muted=true;vid.currentTime=Math.max(0,l.t-0.35);await vid.play().catch(()=>{});
+ if(withVoice&&takes[i]){await sleep(350);const a=new Audio(takes[i].url);a.play()}
+ const end=segEnd(i);
+ await new Promise(r=>{const f=()=>{if(vid.currentTime>=end||vid.paused){vid.pause();vid.removeEventListener('timeupdate',f);r()}};vid.addEventListener('timeupdate',f)});
+}
+function pickType(){for(const t of ['audio/mp4','audio/webm;codecs=opus','audio/webm'])if(window.MediaRecorder&&MediaRecorder.isTypeSupported(t))return t;return ''}
+async function record(i){
+ if(busy)return;busy=true;setButtons(false);
+ const li=ol.querySelector(`li[data-i="${i}"]`);li.classList.add('active');document.querySelector('.stage').scrollIntoView({behavior:'smooth',block:'start'});
+ try{
+  const s=await mic();ctx();
+  const l=LINES[i];
+  vid.muted=true;vid.currentTime=Math.max(0,l.t-0.35-3);
+  ptxt.textContent=l.s;
+  for(const n of [3,2,1]){cd.textContent=n;await sleep(900)}
+  cd.textContent='';
+  const type=pickType();const rec=new MediaRecorder(s,type?{mimeType:type}:undefined);const chunks=[];
+  rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  const stopped=new Promise(r=>rec.onstop=r);
+  vid.currentTime=Math.max(0,l.t-0.35);vid.play().catch(()=>{});
+  rec.start();prompt.classList.add('rec');
+  const dur=l.max+0.8,t0=performance.now();
+  let stopNow=false;const stopBtn=document.createElement('button');stopBtn.textContent='Stop';stopBtn.className='go';stopBtn.onclick=()=>stopNow=true;li.querySelector('.btns').appendChild(stopBtn);stopBtn.disabled=false;
+  while(!stopNow&&(performance.now()-t0)/1000<dur){prog.style.width=Math.min(100,(performance.now()-t0)/10/dur)+'%';await sleep(50)}
+  rec.stop();await stopped;vid.pause();prompt.classList.remove('rec');prog.style.width='0';
+  const blob=new Blob(chunks,{type:rec.mimeType||type||'audio/mp4'});
+  const buf=await ctx().decodeAudioData(await blob.arrayBuffer());
+  if(takes[i])URL.revokeObjectURL(takes[i].url);
+  takes[i]={blob,url:URL.createObjectURL(blob),buf};
+  ptxt.textContent='Got it. Listen back, or retake if you want another go.';
+ }catch(e){ptxt.textContent='The microphone could not start. Check that this page is allowed to use it, then try again.';console.warn(e)}
+ busy=false;draw();setButtons(true);
+ ol.querySelector(`li[data-i="${i}"]`).scrollIntoView({behavior:'smooth',block:'center'});
+}
+function setButtons(on){document.querySelectorAll('button').forEach(b=>b.disabled=!on||(b.dataset.a==='play'&&!takes[+b.closest('li')?.dataset.i]))}
+ol.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||busy)return;const li=b.closest('li');const i=+li.dataset.i;
+ if(b.dataset.a==='rec')record(i);
+ else if(b.dataset.a==='play'&&takes[i])playScene(i,true);
+ else if(b.dataset.a==='scene')playScene(i,false);
+ else if(b.dataset.a==='edit'){li.classList.toggle('edit');if(!li.classList.contains('edit')){LINES[i].s=li.querySelector('textarea').value.trim()||LINES[i].s;draw()}else b.textContent='Save words'}
+});
+// build a single WAV with every line at its start time
+async function mixdown(){
+ const sr=44100,len=Math.ceil(TOTAL*sr);
+ const Off=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+ const oc=new Off(1,len,sr);
+ takes.forEach((tk,i)=>{if(!tk)return;const src=oc.createBufferSource();src.buffer=tk.buf;src.connect(oc.destination);src.start(LINES[i].t)});
+ const out=await oc.startRendering();
+ const d=out.getChannelData(0),n=d.length,buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
+ const w=(o,s)=>{for(let k=0;k<s.length;k++)v.setUint8(o+k,s.charCodeAt(k))};
+ w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+ for(let k=0;k<n;k++){const s=Math.max(-1,Math.min(1,d[k]));v.setInt16(44+k*2,s<0?s*0x8000:s*0x7fff,true)}
+ return new Blob([buf],{type:'audio/wav'});
+}
+const missing=()=>takes.map((t,i)=>t?null:i+1).filter(Boolean);
+$('preview').onclick=async()=>{
+ if(busy)return;const c=ctx();busy=true;setButtons(false);msg.textContent='Playing preview…';
+ vid.currentTime=0;vid.muted=false;vid.volume=0.5;await vid.play().catch(()=>{});
+ const base=c.currentTime+0.05;
+ takes.forEach((tk,i)=>{if(!tk)return;const s=c.createBufferSource();s.buffer=tk.buf;const g=c.createGain();g.gain.value=1.4;s.connect(g).connect(c.destination);s.start(base+LINES[i].t)});
+ await new Promise(r=>vid.onended=r);vid.muted=true;busy=false;setButtons(true);
+ msg.textContent=missing().length?'Lines not recorded yet: '+missing().join(', '):'Sounds good? Press Send my voiceover.';
+};
+async function makeFile(){
+ const m=missing();if(m.length&&!confirm('Lines '+m.join(', ')+' are not recorded yet. Make the file anyway?'))return null;
+ msg.textContent='Building your file…';const blob=await mixdown();
+ return new File([blob],'tom-voiceover-'+new Date().toISOString().slice(0,10)+'.wav',{type:'audio/wav'});
+}
+$('send').onclick=async()=>{
+ const f=await makeFile();if(!f)return;
+ if(navigator.canShare&&navigator.canShare({files:[f]})){
+  try{await navigator.share({files:[f],title:'Voiceover for the Manager Pathway intro'});msg.textContent='Shared. Upload it in the project thread and I will sync it to the video.';return}catch(e){if(e.name==='AbortError'){msg.textContent='Sharing cancelled.';return}}
+ }
+ save(f);
+};
+$('dl').onclick=async()=>{const f=await makeFile();if(f)save(f)};
+function save(f){const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);msg.textContent='Saved '+f.name+'. Upload it in the project thread and I will sync it to the video.'}
+addEventListener('beforeunload',e=>{if(takes.some(Boolean)){e.preventDefault();e.returnValue=''}});
+}
+</script>
+</body>
+</html>
