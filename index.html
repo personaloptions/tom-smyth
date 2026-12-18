@@ -578,12 +578,12 @@ function applySym(){
  const sc=new Map();
  for(const [i,v] of Object.entries(st.sym))SY[i].s.forEach(id=>sc.set(id,(sc.get(id)||0)+v));
  SY.forEach((y,i)=>{const on=i in st.sym,c=document.getElementById('sy-c-'+i),r=document.getElementById('sy-r-'+i);c.checked=on;r.disabled=!on;if(on)r.value=st.sym[i];document.getElementById('sy-o-'+i).textContent=on?LVL[st.sym[i]]:'';c.closest('li').classList.toggle('on',on)});
- st.focus=sc.size?sc:null;st.saved=false;render();
+ st.focus=sc.size?sc:null;st.saved=false;render();prepPic();
  const n=Object.keys(st.sym).length;
  if(!n){out.hidden=true;return}
  const max=Math.max(...sc.values()),rows=[...sc].filter(([id])=>id in byId).sort((a,b)=>b[1]-a[1]||byId[a[0]]-byId[b[0]]);
  out.hidden=false;
- out.innerHTML=`<p class="sy-h"><b>Where to focus</b>, from ${n} ${n===1?'answer':'answers'}. Stops matched by more answers, or by stronger ones, come first.</p><ol class="sy-rank">${rows.map(([id,v])=>{const s=S[byId[id]];return `<li><button type="button" data-st="${byId[id]}"><i style="background:${L[s.l[0]].c}"></i><span class="nm"><b>${esc(s.n)}</b><small>${esc(L[s.l[0]].name)} · ${LV[s.v]}</small></span><span class="bar"><span style="width:${Math.round(v/max*100)}%;background:${L[s.l[0]].c}"></span></span></button></li>`}).join('')}</ol><p class="sy-save"><span style="flex:1 1 280px"><b>This page doesn't keep your answers.</b> Download your results before you leave, or you'll lose them.</span><span class="sy-who" ${ENDPOINT?'':'hidden'}><input id="sy-name" autocomplete="name" placeholder="Your name (optional)" aria-label="Your name (optional)"><input id="sy-email" type="email" autocomplete="email" placeholder="Email (optional)" aria-label="Email (optional)"><input id="sy-org" autocomplete="organization" placeholder="Organisation (optional)" aria-label="Organisation (optional)"><small>When you download or email your results, a copy of your answers goes to Tom Smyth so he can help you plan the right workshop. Add your name and email only if you'd like Tom to be able to follow up.</small></span><span class="sy-dls"><button type="button" id="sy-pdf">Download PDF</button><button type="button" id="sy-pic">Download picture</button></span></p><div class="sy-act"><button type="button" id="sy-map">Show on the map</button><a class="btn" id="sy-mail" href="${esc(mailHref())}">Email my results</a><button type="button" id="sy-copy">Copy results</button><button type="button" id="sy-clear">Clear all</button></div><p class="sy-note">On a phone or tablet, Email my results sends the picture and the text together; on a computer it sends the text, and Download PDF or Download picture gives you a file to attach. Emailed results copy in Tom Smyth at <b>${CC}</b>. If your email app doesn't open, use Copy results and paste them into an email to that address. <span id="sy-msg" role="status"></span></p>`;
+ out.innerHTML=`<p class="sy-h"><b>Where to focus</b>, from ${n} ${n===1?'answer':'answers'}. Stops matched by more answers, or by stronger ones, come first.</p><ol class="sy-rank">${rows.map(([id,v])=>{const s=S[byId[id]];return `<li><button type="button" data-st="${byId[id]}"><i style="background:${L[s.l[0]].c}"></i><span class="nm"><b>${esc(s.n)}</b><small>${esc(L[s.l[0]].name)} · ${LV[s.v]}</small></span><span class="bar"><span style="width:${Math.round(v/max*100)}%;background:${L[s.l[0]].c}"></span></span></button></li>`}).join('')}</ol><p class="sy-save"><span style="flex:1 1 280px"><b>This page doesn't keep your answers.</b> Download your results before you leave, or you'll lose them.</span><span class="sy-who" ${ENDPOINT?'':'hidden'}><input id="sy-name" autocomplete="name" placeholder="Your name (optional)" aria-label="Your name (optional)"><input id="sy-email" type="email" autocomplete="email" placeholder="Email (optional)" aria-label="Email (optional)"><input id="sy-org" autocomplete="organization" placeholder="Organisation (optional)" aria-label="Organisation (optional)"><small>When you download or email your results, a copy of your answers goes to Tom Smyth so he can help you plan the right workshop. Add your name and email only if you'd like Tom to be able to follow up.</small></span><span class="sy-dls"><button type="button" id="sy-pdf">Download PDF</button><button type="button" id="sy-pic">Download picture</button></span></p><div class="sy-act"><button type="button" id="sy-map">Show on the map</button><a class="btn" id="sy-mail" href="${esc(mailHref())}">Email my results</a><button type="button" id="sy-copy">Copy results</button><button type="button" id="sy-clear">Clear all</button></div><p class="sy-note">Email my results opens your share menu with the picture and the text together (choose Mail). If your browser can't do that, the picture downloads and your email opens so you can attach it. Emailed results copy in Tom Smyth at <b>${CC}</b>. If your email app doesn't open, use Copy results and paste them into an email to that address. <span id="sy-msg" role="status"></span></p>`;
 }
 function resultsText(){
  const sc=st.focus||new Map(),d=new Date();
@@ -707,14 +707,19 @@ async function savePdf(){
   try{await navigator.share({files:[file],title:'My manager pathway results'});st.saved=true;say('Done.');return}catch(e){if(e.name==='AbortError'){say('');return}}}
  const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=f;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);st.saved=true;say('Saved '+f+'.');
 }
-const canShareFiles=f=>!!(navigator.canShare&&navigator.canShare({files:[f]})&&matchMedia('(pointer:coarse)').matches);
+const canShareFiles=f=>!!(navigator.canShare&&navigator.canShare({files:[f]}));
+let PIC=null,picT=0;function prepPic(){clearTimeout(picT);PIC=null;if(!Object.keys(st.sym).length)return;picT=setTimeout(()=>{const p=resultsPicture();PIC=p;p.then(b=>{if(PIC===p)PIC=b})},600)}
+function picName(){return 'manager-pathway-results-'+new Date().toLocaleDateString('en-CA')+'.png'}
+function mailFallback(b){if(b){const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=picName();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);st.saved=true;say('Your picture '+picName()+' has downloaded. Your email is opening: attach the picture to it before you send.')}setTimeout(()=>{location.href=mailHref()},b?700:0)}
 async function emailWithPicture(){
  sendCopy('Email');
- say('Making your picture…');
- const b=await resultsPicture();if(!b){location.href=mailHref();return}
- const f=new File([b],'manager-pathway-results-'+new Date().toLocaleDateString('en-CA')+'.png',{type:'image/png'});
+ let b=PIC instanceof Blob?PIC:null;
+ if(!b){say('Making your picture…');b=await (PIC||resultsPicture())}
+ if(!b){mailFallback(null);return}
+ const f=new File([b],picName(),{type:'image/png'});
+ if(!canShareFiles(f)){mailFallback(b);return}
  try{await navigator.share({files:[f],title:'My manager pathway map results',text:resultsText()+'\n\n(Copy in Tom Smyth: '+CC+')'});st.saved=true;say('Done. If you chose Mail, add '+CC+' so Tom gets a copy.')}
- catch(e){if(e.name==='AbortError')say('');else location.href=mailHref()}
+ catch(e){if(e.name==='AbortError')say('');else mailFallback(b)}
 }
 async function savePicture(){
  sendCopy('Picture');
@@ -747,8 +752,7 @@ addEventListener('beforeunload',e=>{if(Object.keys(st.sym).length&&!st.saved){e.
 diag.addEventListener('change',e=>{const t=e.target;if(t.type==='checkbox'){const i=+t.dataset.y;if(t.checked)st.sym[i]=+document.getElementById('sy-r-'+i).value;else delete st.sym[i];applySym()}});
 diag.addEventListener('input',e=>{const t=e.target;if(t.type==='range'&&(+t.dataset.y in st.sym)){st.sym[+t.dataset.y]=+t.value;applySym()}});
 diag.addEventListener('click',e=>{
- const ml=e.target.closest('#sy-mail');if(ml&&window.__pic&&canShareFiles(window.__pic)){e.preventDefault();emailWithPicture();return}
- if(ml){sendCopy('Email (text)');return}
+ const ml=e.target.closest('#sy-mail');if(ml){e.preventDefault();emailWithPicture();return}
  const b=e.target.closest('button');if(!b)return;
  const top=()=>document.getElementById('map').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
  if(b.dataset.st!==undefined){select(+b.dataset.st,1);top()}
