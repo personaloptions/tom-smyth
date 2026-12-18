@@ -71,7 +71,7 @@ button:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
     </div>
     <div id="msg" role="status"></div>
   </div>
-  <p style="font-size:12px;margin-top:18px">Recorder version 3</p>
+  <p style="font-size:12px;margin-top:18px">Recorder version 4</p>
 </main>
 <script>
 {
@@ -95,7 +95,7 @@ const fmt=s=>{s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function draw(){
  ol.innerHTML=LINES.map((l,i)=>`<li data-i="${i}" class="${takes[i]?'done':''}">
-  <div class="top"><span class="num">Line ${i+1}</span><span class="time">starts at ${fmt(l.t)} · about ${Math.round(l.max)} seconds</span><span class="state ${takes[i]?'ok':''}">${takes[i]?'✓ Recorded':'Not recorded'}</span></div>
+  <div class="top"><span class="num">Line ${i+1}</span><span class="time">starts at ${fmt(l.t)} · about ${Math.round(l.max)} seconds (recording runs a little longer, so don't rush)</span><span class="state ${takes[i]?'ok':''}">${takes[i]?'✓ Recorded':'Not recorded'}</span></div>
   <div class="txt">${esc(l.s)}</div>
   <textarea aria-label="Edit line ${i+1}">${esc(l.s)}</textarea>
   <div class="btns">
@@ -122,6 +122,7 @@ async function playScene(i,withVoice){document.querySelector('.stage').scrollInt
 }
 function normalize(buf){let pk=0;for(let c=0;c<buf.numberOfChannels;c++){const d=buf.getChannelData(c);for(let k=0;k<d.length;k++){const a=Math.abs(d[k]);if(a>pk)pk=a}}if(pk<1e-4)return buf;const g=Math.min(30,0.89/pk);for(let c=0;c<buf.numberOfChannels;c++){const d=buf.getChannelData(c);for(let k=0;k<d.length;k++)d[k]*=g}return buf}
 function session(t){try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}}
+function lead(buf){const d=buf.getChannelData(0);let pk=0;for(let k=0;k<d.length;k++)pk=Math.max(pk,Math.abs(d[k]));const th=pk*0.08,win=Math.floor(buf.sampleRate*0.02);for(let k=0;k<d.length;k+=win){let m=0;for(let j=k;j<Math.min(d.length,k+win);j++)m=Math.max(m,Math.abs(d[j]));if(m>th)return Math.max(0,k/buf.sampleRate-0.12)}return 0}
 function releaseMic(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}session('playback');if(actx){try{actx.close()}catch(e){}actx=null}}
 function wavOf(buf){const sr=buf.sampleRate,d=buf.getChannelData(0),n=d.length,ab=new ArrayBuffer(44+n*2),v=new DataView(ab);const w=(o,x)=>{for(let k=0;k<x.length;k++)v.setUint8(o+k,x.charCodeAt(k))};w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);for(let k=0;k<n;k++){const x=Math.max(-1,Math.min(1,d[k]));v.setInt16(44+k*2,x<0?x*0x8000:x*0x7fff,true)}return new Blob([ab],{type:'audio/wav'})}
 function playBuf(buf,when){const c=ctx(),s=c.createBufferSource();s.buffer=buf;const g=c.createGain();g.gain.value=1;s.connect(g).connect(c.destination);s.start(when||0);return s}
@@ -141,7 +142,7 @@ async function record(i){
   const stopped=new Promise(r=>rec.onstop=r);
   vid.currentTime=Math.max(0,l.t-0.35);vid.play().catch(()=>{});
   rec.start();prompt.classList.add('rec');
-  const dur=l.max+0.8,t0=performance.now();
+  const dur=l.max+2.5,t0=performance.now();
   let stopNow=false;const stopBtn=document.createElement('button');stopBtn.textContent='Stop';stopBtn.className='go';stopBtn.onclick=()=>stopNow=true;li.querySelector('.btns').appendChild(stopBtn);stopBtn.disabled=false;
   while(!stopNow&&(performance.now()-t0)/1000<dur){prog.style.width=Math.min(100,(performance.now()-t0)/10/dur)+'%';await sleep(50)}
   rec.stop();await stopped;vid.pause();prompt.classList.remove('rec');prog.style.width='0';
@@ -168,7 +169,7 @@ async function mixdown(){
  const sr=44100,len=Math.ceil(TOTAL*sr);
  const Off=window.OfflineAudioContext||window.webkitOfflineAudioContext;
  const oc=new Off(1,len,sr);
- takes.forEach((tk,i)=>{if(!tk)return;const src=oc.createBufferSource();src.buffer=tk.buf;src.connect(oc.destination);src.start(LINES[i].t)});
+ takes.forEach((tk,i)=>{if(!tk)return;const src=oc.createBufferSource();src.buffer=tk.buf;src.connect(oc.destination);src.start(LINES[i].t,lead(tk.buf))});
  const out=await oc.startRendering();
  const d=out.getChannelData(0),n=d.length,buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
  const w=(o,s)=>{for(let k=0;k<s.length;k++)v.setUint8(o+k,s.charCodeAt(k))};
@@ -181,7 +182,7 @@ $('preview').onclick=async()=>{
  if(busy)return;const c=ctx();busy=true;setButtons(false);msg.textContent='Playing preview…';
  vid.currentTime=0;vid.muted=false;vid.volume=0.35;await vid.play().catch(()=>{});
  const base=c.currentTime+0.05;
- takes.forEach((tk,i)=>{if(tk)playBuf(tk.buf,base+LINES[i].t)});
+ takes.forEach((tk,i)=>{if(tk){const c2=ctx(),x=c2.createBufferSource();x.buffer=tk.buf;x.connect(c2.destination);x.start(base+LINES[i].t,lead(tk.buf))}});
  await new Promise(r=>vid.onended=r);vid.muted=true;busy=false;setButtons(true);
  msg.textContent=missing().length?'Lines not recorded yet: '+missing().join(', '):'Sounds good? Press Send my voiceover.';
 };
