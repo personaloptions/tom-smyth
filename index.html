@@ -82,7 +82,7 @@ svg text{font-family:Overpass,sans-serif;fill:var(--ink)}
 .sy-act>:not(:first-child){background:transparent;color:var(--ink)}
 .sy-act .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);font:600 15px Overpass,sans-serif;text-decoration:none}
 .sy-act .btn:focus-visible{outline:3px solid #1a5fd0;outline-offset:2px}
-.sy-save{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:16px 0 0;padding:14px 16px;border-radius:12px;background:light-dark(#fff6d6,#2a2410);border:2px solid #e9a800;font-size:15px}.sy-save button{min-height:44px;padding:0 20px;border-radius:999px;border:0;background:#e9a800;color:#14171f;font:800 15px Overpass,sans-serif;cursor:pointer}.sy-dls{display:flex;flex-wrap:wrap;gap:8px}.sy-save #sy-pic{background:transparent;border:2px solid #14171f}.sy-save button:focus-visible{outline:3px solid #1a5fd0;outline-offset:2px}
+.sy-save{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:16px 0 0;padding:14px 16px;border-radius:12px;background:light-dark(#fff6d6,#2a2410);border:2px solid #e9a800;font-size:15px}.sy-save button{min-height:44px;padding:0 20px;border-radius:999px;border:0;background:#e9a800;color:#14171f;font:800 15px Overpass,sans-serif;cursor:pointer}.sy-who{flex:1 1 100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}.sy-who[hidden]{display:none}.sy-who input{min-height:44px;padding:0 12px;border:2px solid #d9c27a;border-radius:10px;font:15px Overpass,sans-serif;background:#fff;color:#14171f}.sy-who small{grid-column:1/-1;font-size:13px;color:light-dark(#5b5030,#d8cfae)}.sy-dls{display:flex;flex-wrap:wrap;gap:8px}.sy-save #sy-pic{background:transparent;border:2px solid #14171f}.sy-save button:focus-visible{outline:3px solid #1a5fd0;outline-offset:2px}
 .sy-note{font-size:14px;color:var(--mute);margin:12px 0 0}
 #detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:20px;padding:22px;background:var(--card);border-radius:14px}
 #detail h3{font-size:28px;font-weight:900;line-height:1.1;margin:0 0 8px}
@@ -583,7 +583,7 @@ function applySym(){
  if(!n){out.hidden=true;return}
  const max=Math.max(...sc.values()),rows=[...sc].filter(([id])=>id in byId).sort((a,b)=>b[1]-a[1]||byId[a[0]]-byId[b[0]]);
  out.hidden=false;
- out.innerHTML=`<p class="sy-h"><b>Where to focus</b>, from ${n} ${n===1?'answer':'answers'}. Stops matched by more answers, or by stronger ones, come first.</p><ol class="sy-rank">${rows.map(([id,v])=>{const s=S[byId[id]];return `<li><button type="button" data-st="${byId[id]}"><i style="background:${L[s.l[0]].c}"></i><span class="nm"><b>${esc(s.n)}</b><small>${esc(L[s.l[0]].name)} · ${LV[s.v]}</small></span><span class="bar"><span style="width:${Math.round(v/max*100)}%;background:${L[s.l[0]].c}"></span></span></button></li>`}).join('')}</ol><p class="sy-save"><span style="flex:1 1 280px"><b>Your answers aren't stored anywhere.</b> Download your results before you leave this page, or you'll lose them.</span><span class="sy-dls"><button type="button" id="sy-pdf">Download PDF</button><button type="button" id="sy-pic">Download picture</button></span></p><div class="sy-act"><button type="button" id="sy-map">Show on the map</button><a class="btn" id="sy-mail" href="${esc(mailHref())}">Email my results</a><button type="button" id="sy-copy">Copy results</button><button type="button" id="sy-clear">Clear all</button></div><p class="sy-note">On a phone or tablet, Email my results sends the picture and the text together; on a computer it sends the text, and Download PDF or Download picture gives you a file to attach. Emailed results copy in Tom Smyth at <b>${CC}</b>. If your email app doesn't open, use Copy results and paste them into an email to that address. <span id="sy-msg" role="status"></span></p>`;
+ out.innerHTML=`<p class="sy-h"><b>Where to focus</b>, from ${n} ${n===1?'answer':'answers'}. Stops matched by more answers, or by stronger ones, come first.</p><ol class="sy-rank">${rows.map(([id,v])=>{const s=S[byId[id]];return `<li><button type="button" data-st="${byId[id]}"><i style="background:${L[s.l[0]].c}"></i><span class="nm"><b>${esc(s.n)}</b><small>${esc(L[s.l[0]].name)} · ${LV[s.v]}</small></span><span class="bar"><span style="width:${Math.round(v/max*100)}%;background:${L[s.l[0]].c}"></span></span></button></li>`}).join('')}</ol><p class="sy-save"><span style="flex:1 1 280px"><b>This page doesn't keep your answers.</b> Download your results before you leave, or you'll lose them.</span><span class="sy-who" ${ENDPOINT?'':'hidden'}><input id="sy-name" autocomplete="name" placeholder="Your name (optional)" aria-label="Your name (optional)"><input id="sy-email" type="email" autocomplete="email" placeholder="Email (optional)" aria-label="Email (optional)"><input id="sy-org" autocomplete="organization" placeholder="Organisation (optional)" aria-label="Organisation (optional)"><small>When you download or email your results, a copy of your answers goes to Tom Smyth so he can help you plan the right workshop. Add your name and email only if you'd like Tom to be able to follow up.</small></span><span class="sy-dls"><button type="button" id="sy-pdf">Download PDF</button><button type="button" id="sy-pic">Download picture</button></span></p><div class="sy-act"><button type="button" id="sy-map">Show on the map</button><a class="btn" id="sy-mail" href="${esc(mailHref())}">Email my results</a><button type="button" id="sy-copy">Copy results</button><button type="button" id="sy-clear">Clear all</button></div><p class="sy-note">On a phone or tablet, Email my results sends the picture and the text together; on a computer it sends the text, and Download PDF or Download picture gives you a file to attach. Emailed results copy in Tom Smyth at <b>${CC}</b>. If your email app doesn't open, use Copy results and paste them into an email to that address. <span id="sy-msg" role="status"></span></p>`;
 }
 function resultsText(){
  const sc=st.focus||new Map(),d=new Date();
@@ -699,6 +699,7 @@ async function resultsPdf(){
  return pdfFromJpegs(pages);
 }
 async function savePdf(){
+ sendCopy('PDF');
  say('Making your PDF…');
  let b;try{b=await resultsPdf()}catch(e){say('Sorry, the PDF could not be made in this browser. Try Download picture.');return}
  const f='manager-pathway-results-'+new Date().toLocaleDateString('en-CA')+'.pdf',file=new File([b],f,{type:'application/pdf'});
@@ -708,6 +709,7 @@ async function savePdf(){
 }
 const canShareFiles=f=>!!(navigator.canShare&&navigator.canShare({files:[f]})&&matchMedia('(pointer:coarse)').matches);
 async function emailWithPicture(){
+ sendCopy('Email');
  say('Making your picture…');
  const b=await resultsPicture();if(!b){location.href=mailHref();return}
  const f=new File([b],'manager-pathway-results-'+new Date().toLocaleDateString('en-CA')+'.png',{type:'image/png'});
@@ -715,6 +717,7 @@ async function emailWithPicture(){
  catch(e){if(e.name==='AbortError')say('');else location.href=mailHref()}
 }
 async function savePicture(){
+ sendCopy('Picture');
  say('Making your picture…');
  const b=await resultsPicture();if(!b){say('Sorry, the picture could not be made in this browser.');return}
  const f='manager-pathway-results-'+new Date().toLocaleDateString('en-CA')+'.png',file=new File([b],f,{type:'image/png'});
@@ -722,10 +725,22 @@ async function savePicture(){
   try{await navigator.share({files:[file],title:'My manager pathway results'});st.saved=true;say('Done. To send it to Tom, choose Mail and add '+CC+'.');return}catch(e){if(e.name==='AbortError'){say('');return}}}
  const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=f;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);st.saved=true;say('Saved '+f+'. Attach it to an email to share it.');
 }
+function symCode(){return Object.entries(st.sym).map(([i,v])=>i+':'+v).join(',')}
+function sendCopy(action){
+ if(!ENDPOINT)return;
+ const sc=st.focus||new Map(),rows=[...sc].filter(([id])=>id in byId).sort((a,b)=>b[1]-a[1]||byId[a[0]]-byId[b[0]]).slice(0,8);
+ const pick=q=>Object.entries(st.sym).filter(([i])=>SY[i].q===q).map(([i,v])=>SY[i].t+' ('+LVL[v]+')').join('; ');
+ const v=id=>(document.getElementById(id)?.value||'').trim().slice(0,200);
+ const link=location.origin+location.pathname+'#r='+encodeURIComponent(symCode());
+ const body=JSON.stringify({name:v('sy-name'),email:v('sy-email'),org:v('sy-org'),action,see:pick('see'),stop:pick('stop'),focus:rows.map(([id])=>S[byId[id]].n).join('; '),link});
+ try{fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body,keepalive:true}).catch(()=>{})}catch(e){}
+}
 function mailHref(){return 'mailto:?cc='+encodeURIComponent(CC)+'&subject='+encodeURIComponent('My manager pathway map results')+'&body='+encodeURIComponent(resultsText())}
 try{window.__pic=new File([new Uint8Array(8)],'x.png',{type:'image/png'})}catch(e){}
 const say=t=>{const m=document.getElementById('sy-msg');if(m)m.textContent=t};
-const CC='ts@tom-smyth.com';let DL=null;
+const CC='ts@tom-smyth.com';
+const ENDPOINT=''; // Tom's Google Apps Script web app URL; empty = no copy is sent
+let DL=null;
 DL={save:({filename,data})=>new Promise((ok,no)=>{try{const u=URL.createObjectURL(new Blob([data],{type:'text/plain'})),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500);ok()}catch(e){no(e)}})};
 const diag=document.getElementById('diag');
 addEventListener('beforeunload',e=>{if(Object.keys(st.sym).length&&!st.saved){e.preventDefault();e.returnValue=''}});
@@ -733,6 +748,7 @@ diag.addEventListener('change',e=>{const t=e.target;if(t.type==='checkbox'){cons
 diag.addEventListener('input',e=>{const t=e.target;if(t.type==='range'&&(+t.dataset.y in st.sym)){st.sym[+t.dataset.y]=+t.value;applySym()}});
 diag.addEventListener('click',e=>{
  const ml=e.target.closest('#sy-mail');if(ml&&window.__pic&&canShareFiles(window.__pic)){e.preventDefault();emailWithPicture();return}
+ if(ml){sendCopy('Email (text)');return}
  const b=e.target.closest('button');if(!b)return;
  const top=()=>document.getElementById('map').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
  if(b.dataset.st!==undefined){select(+b.dataset.st,1);top()}
@@ -748,6 +764,7 @@ try{hot?.snapshot?.(()=>({sym:st.sym}))}catch(e){}
 const boot=d=>{if(d&&d.sym&&typeof d.sym==='object'){for(const [k,v] of Object.entries(d.sym))if(SY[k]&&v>=1&&v<=5)st.sym[k]=+v;applySym()}};
 try{hot?.ready?hot.ready(boot):boot(hot?.data)}catch(e){}
 render();fromHash();
+{const m=location.hash.match(/^#r=([0-9:,%A-F]+)$/i);if(m){for(const pr of decodeURIComponent(m[1]).split(',')){const [k,v]=pr.split(':').map(Number);if(SY[k]&&v>=1&&v<=5)st.sym[k]=v}applySym();setTimeout(()=>document.getElementById('sy-out').scrollIntoView({block:'start'}),300)}}
 document.getElementById('stat-stops').textContent=S.filter(s=>!s.k).length;document.getElementById('stat-lines').textContent=lines.length;
 }
 {
