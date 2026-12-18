@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Manager Pathway Map · Tom Smyth</title>
+<meta name="description" content="An interactive transit-style map of every skill people meet in a management role, from expert to team leader to leader of leaders, with a diagnostic that shows where to focus.">
+<meta property="og:title" content="The Manager Pathway Map">
+<meta property="og:description" content="Every route into great management, on one map. Explore the skills, pick your journey and find where your team should focus.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://pathway.tom-smyth.com/img/hero.jpg">
+<meta name="theme-color" content="#0d1320">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&family=Montserrat:wght@800;900&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#11141a);--ink:light-dark(#14171f,#eef0f4);--mute:light-dark(#5b6170,#a3a9b6);--z1:light-dark(#f3f4f6,#171b23);--z2:light-dark(#ffffff,#11141a);--z3:light-dark(#eceef2,#1c2029);--rule:light-dark(#d9dce2,#2c313c);--card:light-dark(#f6f7f9,#191d25)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3vw,44px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:900;font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 10px;letter-spacing:-.01em}
+h2{font-weight:800;font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 14px}
+p{margin:0 0 12px;max-width:68ch}
+.lede{font-size:17px;color:var(--mute)}
+.bar{display:flex;flex-wrap:wrap;gap:18px 28px;align-items:end;margin-top:18px}
+.seg{display:flex;flex-direction:column;gap:6px}
+.seg span{font-size:14px;font-weight:600;color:var(--mute)}
+.seg div{display:flex;flex-wrap:wrap;border:2px solid var(--ink);border-radius:999px;overflow:hidden}
+.seg button{font:600 15px Overpass,sans-serif;min-height:44px;padding:0 16px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible,.st:focus-visible{outline:3px solid #1a5fd0;outline-offset:2px}
+.draft{font-size:14px;color:var(--mute);margin:14px 0 0}
+.draft b{color:var(--ink)}
+.mapband{padding-top:0}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-block:2px solid var(--ink)}
+svg#map{display:block;width:100%;min-width:1120px;height:auto}
+svg text{font-family:Overpass,sans-serif;fill:var(--ink)}
+.lbl{font-size:13.5px;font-weight:400}
+.lbl.tom{font-weight:800}
+.term{font-size:14px;font-weight:900}
+.zl{font-size:14px;font-weight:800;fill:var(--mute)}
+.st{cursor:pointer}
+.off{opacity:.13;transition:opacity .2s}
+.st,.ln{transition:opacity .2s}
+.sel circle.ring,.sel rect.ring{stroke-width:6}
+@media(prefers-reduced-motion:reduce){.off,.st,.ln{transition:none}}
+.hint{font-size:14px;color:var(--mute);margin:8px 0 0}
+#route{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:8px}
+#route button{display:flex;gap:12px;align-items:center;width:100%;min-height:52px;padding:8px 12px;border:2px solid var(--rule);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+#route button:focus-visible{outline:3px solid #1a5fd0;outline-offset:2px}
+#route i{flex:none;width:14px;height:14px;border-radius:50%}
+#route b{display:block;font-size:15px;line-height:1.25}#route small{display:block;font-size:13px;color:var(--mute)}
+#route li.on button{border-color:var(--ink)}#route li.off{opacity:.35}
+.sy-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px;margin-top:18px}
+.sy-cols h3{font-size:20px;font-weight:800;line-height:1.2;margin:0 0 10px}
+.sy{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.syr{padding:10px 14px;background:var(--card);border:2px solid transparent;border-radius:12px}
+.syr.on{border-color:var(--ink)}
+.syr label{display:flex;gap:12px;align-items:flex-start;min-height:28px;cursor:pointer;font-size:16px;line-height:1.35}
+.syr input[type=checkbox]{flex:none;width:22px;height:22px;margin:0;accent-color:#1a5fd0}
+.syk{display:flex;align-items:center;gap:12px;margin:8px 0 0 34px}
+.syk input{flex:1;height:32px;accent-color:#1a5fd0}
+.syk input:disabled{opacity:.35}
+.syk output{flex:none;width:7.5em;font-size:14px;font-weight:700}
+.syr:not(.on) .syk{display:none}
+#diag input:focus-visible{outline:3px solid #1a5fd0;outline-offset:2px}
+.sy-rank{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:8px}
+.sy-rank button{display:grid;grid-template-columns:14px minmax(0,1fr) 70px;gap:12px;align-items:center;width:100%;min-height:52px;padding:8px 12px;border:2px solid var(--rule);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+.sy-rank i{width:14px;height:14px;border-radius:50%}.sy-rank b{display:block;font-size:15px;line-height:1.25}.sy-rank small{display:block;font-size:13px;color:var(--mute)}
+.sy-rank .bar{height:8px;background:var(--rule);border-radius:4px;overflow:hidden}.sy-rank .bar span{display:block;height:100%}
+#diag button:focus-visible{outline:3px solid #1a5fd0;outline-offset:2px}
+#sy-out{margin-top:22px;padding:20px;border:2px solid var(--ink);border-radius:14px}
+.sy-h{font-size:18px;margin:0 0 12px}
+.sy-stops{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:8px}
+.sy-stops button{display:flex;gap:12px;align-items:center;width:100%;min-height:52px;padding:8px 12px;border:2px solid var(--rule);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+.sy-stops i{flex:none;width:14px;height:14px;border-radius:50%}.sy-stops b{display:block;font-size:15px;line-height:1.25}.sy-stops small{display:block;font-size:13px;color:var(--mute)}
+.sy-act{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.sy-act button{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font:600 15px Overpass,sans-serif;cursor:pointer}
+.sy-act>:not(:first-child){background:transparent;color:var(--ink)}
+.sy-act .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);font:600 15px Overpass,sans-serif;text-decoration:none}
+.sy-act .btn:focus-visible{outline:3px solid #1a5fd0;outline-offset:2px}
+.sy-save{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:16px 0 0;padding:14px 16px;border-radius:12px;background:light-dark(#fff6d6,#2a2410);border:2px solid #e9a800;font-size:15px}.sy-save button{min-height:44px;padding:0 20px;border-radius:999px;border:0;background:#e9a800;color:#14171f;font:800 15px Overpass,sans-serif;cursor:pointer}.sy-who{flex:1 1 100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}.sy-who[hidden]{display:none}.sy-who input{min-height:44px;padding:0 12px;border:2px solid #d9c27a;border-radius:10px;font:15px Overpass,sans-serif;background:#fff;color:#14171f}.sy-who small{grid-column:1/-1;font-size:13px;color:light-dark(#5b5030,#d8cfae)}.sy-dls{display:flex;flex-wrap:wrap;gap:8px}.sy-save #sy-pic{background:transparent;border:2px solid #14171f}.sy-save button:focus-visible{outline:3px solid #1a5fd0;outline-offset:2px}
+.sy-note{font-size:14px;color:var(--mute);margin:12px 0 0}
+#detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:20px;padding:22px;background:var(--card);border-radius:14px}
+#detail h3{font-size:28px;font-weight:900;line-height:1.1;margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.chip{font-size:14px;font-weight:700;padding:3px 12px;border-radius:999px;color:#fff}
+.chip.plain{background:transparent;color:var(--ink);border:2px solid var(--rule)}
+.dl{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:6px 12px;font-size:15px}
+.dl dt{color:var(--mute);font-weight:600}.dl dd{margin:0}
+@media(max-width:700px){#detail{grid-template-columns:minmax(0,1fr)}}
+.lines{display:grid;gap:18px}
+.line{display:grid;grid-template-columns:13em minmax(0,1fr);gap:8px 20px;padding-bottom:18px;border-bottom:1px solid var(--rule)}
+.line h4{margin:0;font-size:18px;font-weight:800;line-height:1.2}
+.line h4 small{display:block;font-size:14px;font-weight:600;color:var(--mute);margin-top:3px}
+.stops{display:flex;flex-wrap:wrap;gap:8px 0;align-items:center;list-style:none;margin:0;padding:0}
+.stops li{display:flex;align-items:center;font-size:15px}
+.stops li+li::before{content:"";width:22px;height:6px;background:var(--c);margin:0 6px;border-radius:3px}
+.stops li.t{font-weight:800}
+.stops li.k{font-weight:800}
+@media(max-width:700px){.line{grid-template-columns:minmax(0,1fr)}}
+.qs{counter-reset:q;list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.qs li{padding:18px 20px;background:var(--card);border-radius:14px;font-size:16px}
+.qs li b{display:block;font-size:18px;font-weight:800;margin-bottom:4px;line-height:1.25}
+footer{font-size:14px;color:var(--mute)}
+
+/* ---------- site chrome ---------- */
+:root{--navy:#0d1320;--navy2:#151d2e;--accent:#e9a800}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.skip{position:absolute;left:-9999px;top:8px;z-index:99;background:#fff;color:#000;padding:8px 14px;border-radius:8px}
+.skip:focus{left:12px}
+.stripe{display:flex;height:6px}.stripe i{flex:1}
+.nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--navy) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff}
+.nav .wrap{display:flex;align-items:center;gap:20px;min-height:62px;padding-inline:max(5vw,16px);max-width:none}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:900;font-size:17px;letter-spacing:.01em;white-space:nowrap}
+.brand svg{flex:none}
+.nav ul{display:flex;gap:4px;list-style:none;margin:0 0 0 auto;padding:0}
+.nav ul a{display:block;padding:8px 12px;border-radius:999px;color:#cfd6e4;text-decoration:none;font-weight:600;font-size:15px}
+.nav ul a:hover,.nav ul a.cur{color:#fff;background:#ffffff1a}
+.nav .cta{padding:9px 16px;border-radius:999px;background:var(--accent);color:#14171f;font-weight:800;text-decoration:none;font-size:15px;white-space:nowrap}
+.nav a:focus-visible,.hero a:focus-visible,.about a:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
+.menu{display:none;margin-left:auto;background:none;border:2px solid #ffffff55;color:#fff;border-radius:10px;min-height:42px;padding:0 14px;font:700 15px Overpass,sans-serif;cursor:pointer}
+@media(max-width:980px){
+ .menu{display:block}
+ .nav ul{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;background:var(--navy);padding:8px max(5vw,16px) 16px;margin:0}
+ .nav.open ul{display:flex}
+ .nav .cta{display:none}
+}
+
+.hero{position:relative;overflow:hidden;background:radial-gradient(1200px 600px at 85% -10%,#24324f 0%,transparent 60%),var(--navy);color:#fff;padding:clamp(56px,9vw,120px) max(5vw,16px) clamp(64px,9vw,112px)}
+.hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:14px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 18px}
+.eyebrow::before{content:"";width:28px;height:6px;border-radius:3px;background:var(--accent)}
+.hero h1{font-size:clamp(40px,6.4vw,78px);line-height:.98;letter-spacing:-.02em;margin:0 0 22px;color:#fff}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,#e9a800,#f07c12 40%,#e0408a 75%,#8a3ffc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{font-size:clamp(17px,1.6vw,20px);color:#c4cbda;max-width:56ch;margin:0 0 30px}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn-p,.btn-g{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 24px;border-radius:999px;font:800 16px Overpass,sans-serif;text-decoration:none;transition:transform .15s}
+.btn-p{background:var(--accent);color:#14171f}
+.btn-g{border:2px solid #ffffff55;color:#fff}
+.btn-p:hover,.btn-g:hover{transform:translateY(-2px)}
+.mini{width:100%;height:auto;display:block}
+.mini path{fill:none;stroke-width:10;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1400;stroke-dashoffset:1400;animation:draw 2.4s cubic-bezier(.6,.1,.2,1) forwards}
+.mini path:nth-child(2){animation-delay:.2s}.mini path:nth-child(3){animation-delay:.4s}.mini path:nth-child(4){animation-delay:.6s}.mini path:nth-child(5){animation-delay:.8s}.mini path:nth-child(6){animation-delay:1s}
+.mini circle{fill:var(--navy);stroke:#fff;stroke-width:4;opacity:0;animation:pop .4s ease forwards;animation-delay:2s}
+.mini text{fill:#fff;font:800 15px Overpass,sans-serif;opacity:0;animation:pop .5s ease forwards;animation-delay:2.2s}
+@keyframes draw{to{stroke-dashoffset:0}}@keyframes pop{to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.mini path,.mini circle,.mini text{animation:none;stroke-dashoffset:0;opacity:1}}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero .art{max-width:460px}}
+
+.stats{background:var(--navy2);color:#fff;padding:0 max(5vw,16px)}
+.stats ul{list-style:none;margin:0 auto;padding:26px 0;max-width:1240px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.stats li{display:flex;flex-direction:column;border-left:5px solid var(--c);padding-left:16px}
+.stats b{font-size:clamp(30px,4vw,44px);font-weight:900;line-height:1}
+.stats span{color:#aeb6c7;font-size:15px;font-weight:600;margin-top:6px}
+@media(max-width:700px){.stats ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.kicker{font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:0 0 10px;display:flex;align-items:center;gap:10px}
+.kicker i{width:22px;height:6px;border-radius:3px;background:var(--c,#1a5fd0)}
+.sec{padding-block:clamp(56px,7vw,96px)}
+.sec.alt{background:var(--card)}
+.sec h2{font-size:clamp(30px,4vw,46px);font-weight:900;letter-spacing:-.015em;line-height:1.05;margin:0 0 16px}
+.sec .lede{max-width:64ch}
+.steps{list-style:none;margin:36px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px}
+.steps li{position:relative;padding:26px 24px 24px;background:var(--bg);border:2px solid var(--rule);border-radius:18px;overflow:hidden}
+.steps li::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:var(--c)}
+.steps .n{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:4px solid var(--c);font-weight:900;font-size:18px;margin-bottom:14px}
+.steps h3{margin:0 0 6px;font-size:21px;font-weight:800;line-height:1.2}
+.steps p{margin:0;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:10px 22px;margin:18px 0 0;padding:0;list-style:none;font-size:14px;color:var(--mute)}
+.legend li{display:flex;align-items:center;gap:8px}
+.legend svg{flex:none}
+.legend b{color:var(--ink)}
+.mapcard{margin-top:22px;border-radius:18px;overflow:hidden;border:2px solid var(--ink);box-shadow:0 24px 60px -30px #0008}
+.mapcard .scroll{border:0}
+.ctrls{position:sticky;top:62px;z-index:20;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:12px 0;margin-top:8px}
+.ctrls .bar{margin-top:0}
+@media(max-width:700px){.ctrls{position:static}}
+
+.about{background:var(--navy);color:#fff}
+.about .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,64px);align-items:center}
+.about h2{color:#fff}
+.about p{color:#c4cbda;font-size:17px}
+.about .kicker{color:#aeb6c7}
+.roundel{position:relative;aspect-ratio:1;max-width:340px;width:100%;margin:0 auto}
+.roundel svg{width:100%;height:auto;display:block}
+.chiprow{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 26px;padding:0;list-style:none}
+.chiprow li{padding:6px 14px;border-radius:999px;border:2px solid #ffffff33;font-size:14px;font-weight:700;color:#e6e9f0}
+@media(max-width:860px){.about .wrap{grid-template-columns:minmax(0,1fr)}.roundel{max-width:240px}}
+.site-foot{background:#080c15;color:#8d96a8;font-size:14px;padding:34px max(5vw,16px)}
+.site-foot .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;align-items:center}
+.site-foot a{color:#cfd6e4}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+/* ---------- photography ---------- */
+.gal{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:18px;margin-top:34px;height:clamp(420px,46vw,620px)}
+.gal figure{position:relative;margin:0;border-radius:20px;overflow:hidden;background:var(--card)}
+.gal .g1{grid-row:1/3}
+.gal img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.gal figure:hover img{transform:scale(1.04)}
+.gal figure::after{content:"";position:absolute;inset:auto 0 0 0;height:55%;background:linear-gradient(transparent,#0d1320d9);pointer-events:none}
+.gal figcaption{position:absolute;left:20px;bottom:18px;z-index:1;display:flex;align-items:center;gap:10px;color:#fff;font-weight:800;font-size:clamp(16px,1.6vw,20px)}
+.gal figcaption span{width:28px;height:6px;border-radius:3px;background:var(--c)}
+@media(max-width:860px){.gal{grid-template-columns:minmax(0,1fr);grid-template-rows:none;height:auto}.gal .g1{grid-row:auto}.gal figure{aspect-ratio:3/2}}
+@media(prefers-reduced-motion:reduce){.gal img{transition:none}.gal figure:hover img{transform:none}}
+.quote{position:relative;overflow:hidden;color:#fff;padding:clamp(90px,12vw,170px) max(5vw,16px);background:var(--navy)}
+.quote .qbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.38}
+.quote::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0d1320f2 0%,#0d1320a6 55%,#0d132066 100%);z-index:1}
+.quote .wrap{position:relative;z-index:2}
+.quote blockquote{margin:0;max-width:880px;border-left:8px solid var(--accent);padding-left:clamp(20px,3vw,36px)}
+.quote p{font-size:clamp(28px,3.8vw,48px);font-weight:900;line-height:1.12;letter-spacing:-.01em;margin:0 0 16px;max-width:none}
+.quote footer{font-size:18px;color:#c4cbda;font-weight:600}
+.credits{flex-basis:100%;order:3;font-size:13px}
+.sec.gallery{padding-top:0}
+/* ---------- hero photo ---------- */
+.hero.photo{min-height:min(88vh,820px);display:flex;align-items:center}
+.hero.photo .wrap{grid-template-columns:minmax(0,640px);width:100%}
+.hero .hbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% 40%;z-index:0}
+.hero.photo::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#0d1320f5 0%,#0d1320e0 34%,#0d132080 58%,#0d132000 80%),linear-gradient(0deg,#0d1320cc 0%,transparent 35%)}
+@media(max-width:860px){.hero .hbg{object-position:66% 0%;height:62%;bottom:auto}.hero.photo::before{background:linear-gradient(0deg,#0d1320 0%,#0d1320f2 52%,#0d132033 82%,#0d132000 100%)}.hero.photo{min-height:auto;padding-top:clamp(300px,82vw,420px)}}
+
+.alt #detail{background:var(--bg)}
+html{scroll-padding-top:84px}
+</style>
+<link rel="stylesheet" href="ts.css">
+<meta name="robots" content="noindex">
+</head>
+<body>
+<a class="skip" href="#explore">Skip to the map</a>
+<nav class="nav" id="nav" aria-label="Main">
+  <div class="stripe" aria-hidden="true"><i style="background:#e9a800"></i><i style="background:#1a5fd0"></i><i style="background:#e0322b"></i><i style="background:#8a3ffc"></i><i style="background:#0f9d58"></i><i style="background:#f07c12"></i><i style="background:#0a9fb0"></i><i style="background:#9a5b2e"></i><i style="background:#64748b"></i><i style="background:#e0408a"></i></div>
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Manager Pathway, back to top">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="13" fill="none" stroke="#e9a800" stroke-width="6"/><rect x="1" y="13.5" width="32" height="7" rx="3.5" fill="#1a5fd0"/></svg>
+      <span class="bt"><b>TOM SMYTH</b><small>Manager Pathway</small></span>
+    </a>
+    <button class="menu" id="menu" aria-expanded="false" aria-controls="navlinks">Menu</button>
+    <ul id="navlinks">
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#explore">The map</a></li>
+      <li><a href="#diag">Diagnostic</a></li>
+      <li><a href="#suggested">Route</a></li>
+      <li><a href="#network">Lines</a></li>
+      <li><a href="#about">About Tom</a></li>
+    </ul>
+    <a class="cta" href="#diag">Contact +353 (0)86 775 5135</a>
+  </div>
+</nav>
+
+<header class="hero photo" id="top">
+  <img class="hbg" src="../img/hero.jpg" srcset="../../img/hero-960.jpg 960w, ../img/hero.jpg 1920w" sizes="100vw" alt="" aria-hidden="true" fetchpriority="high">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Leadership development, mapped</p>
+      <h1>Every route into <em>great management</em>, on one map.</h1>
+      <p>Stepping into a management role is a journey with many lines. This map lays out every skill you'll meet, from your first day leading a team to growing leaders of your own, so you can see where you are, where you're heading and the best way to get there.</p>
+      <div class="btns">
+        <a class="btn-p" href="#explore">Explore the map <span aria-hidden="true">→</span></a>
+        <a class="btn-g" href="#diag">Diagnose your team</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="stats" aria-label="The map at a glance">
+  <ul>
+    <li style="--c:#e9a800"><b id="stat-stops">38</b><span>stations to explore</span></li>
+    <li style="--c:#1a5fd0"><b id="stat-lines">10</b><span>lines, one network</span></li>
+    <li style="--c:#0f9d58"><b>3</b><span>zones, basics to advanced</span></li>
+    <li style="--c:#e0408a"><b>3</b><span>journeys, from expert to leader of leaders</span></li>
+  </ul>
+</section>
+
+<section class="band sec" id="how"><div class="wrap">
+  <p class="kicker" style="--c:#1a5fd0"><i></i>How it works</p>
+  <h2>Read it like a transit map</h2>
+  <p class="lede">Everyone boards at Day one. Each coloured line is a family of skills, travelling outwards through three zones. Where two skills meet you'll find an interchange, and a circle line of profiling tools runs around the whole network for every role.</p>
+  <ol class="steps">
+    <li class="reveal" style="--c:#e9a800"><span class="n">1</span><h3>Choose your journey</h3><p>Pick individual contributor, new manager or manager of managers, and how far you want to travel.</p></li>
+    <li class="reveal" style="--c:#8a3ffc"><span class="n">2</span><h3>Tap any station</h3><p>See what each skill covers, which level it sits at, and which profiling tools pair with it.</p></li>
+    <li class="reveal" style="--c:#0f9d58"><span class="n">3</span><h3>Work back from symptoms</h3><p>Tick what you'd like to see more of, or stop, and the map lights up where to focus first.</p></li>
+  </ol>
+</div></section>
+
+
+<section class="band sec gallery" id="moments"><div class="wrap">
+  <p class="kicker" style="--c:#f07c12"><i></i>Built for real work</p>
+  <h2>Made for the moments that shape a manager</h2>
+  <p class="lede">The map is built around the everyday situations every new manager meets: running the team meeting, the honest one-to-one, standing up to present an idea.</p>
+  <div class="gal">
+    <figure class="g1 reveal"><img src="https://images.unsplash.com/photo-1758518731706-be5d5230e5a5?ixlib=rb-4.1.0&fm=jpg&q=75&fit=crop&crop=entropy&cs=srgb&w=1000" srcset="https://images.unsplash.com/photo-1758518731706-be5d5230e5a5?ixlib=rb-4.1.0&fm=jpg&q=75&fit=crop&crop=entropy&cs=srgb&w=640 640w, https://images.unsplash.com/photo-1758518731706-be5d5230e5a5?ixlib=rb-4.1.0&fm=jpg&q=75&fit=crop&crop=entropy&cs=srgb&w=1000 1000w, https://images.unsplash.com/photo-1758518731706-be5d5230e5a5?ixlib=rb-4.1.0&fm=jpg&q=75&fit=crop&crop=entropy&cs=srgb&w=1600 1600w" sizes="(max-width:860px) 100vw, 60vw" alt="A manager leading a discussion with colleagues around a table" loading="lazy" decoding="async"><figcaption><span style="--c:#e0322b"></span>Meetings worth having</figcaption></figure>
+    <figure class="g2 reveal"><img src="https://images.unsplash.com/photo-1630673348540-f48385105436?ixlib=rb-4.1.0&fm=jpg&q=75&fit=crop&crop=entropy&cs=srgb&w=1000" srcset="https://images.unsplash.com/photo-1630673348540-f48385105436?ixlib=rb-4.1.0&fm=jpg&q=75&fit=crop&crop=entropy&cs=srgb&w=640 640w, https://images.unsplash.com/photo-1630673348540-f48385105436?ixlib=rb-4.1.0&fm=jpg&q=75&fit=crop&crop=entropy&cs=srgb&w=1000 1000w, https://images.unsplash.com/photo-1630673348540-f48385105436?ixlib=rb-4.1.0&fm=jpg&q=75&fit=crop&crop=entropy&cs=srgb&w=1600 1600w" sizes="(max-width:860px) 100vw, 40vw" alt="Two colleagues in a relaxed one-to-one conversation" loading="lazy" decoding="async"><figcaption><span style="--c:#0f9d58"></span>Effective one-to-ones</figcaption></figure>
+    <figure class="g3 reveal"><img src="https://images.unsplash.com/photo-1591115765373-5207764f72e7?ixlib=rb-4.1.0&fm=jpg&q=75&fit=crop&crop=entropy&cs=srgb&w=1000" srcset="https://images.unsplash.com/photo-1591115765373-5207764f72e7?ixlib=rb-4.1.0&fm=jpg&q=75&fit=crop&crop=entropy&cs=srgb&w=640 640w, https://images.unsplash.com/photo-1591115765373-5207764f72e7?ixlib=rb-4.1.0&fm=jpg&q=75&fit=crop&crop=entropy&cs=srgb&w=1000 1000w, https://images.unsplash.com/photo-1591115765373-5207764f72e7?ixlib=rb-4.1.0&fm=jpg&q=75&fit=crop&crop=entropy&cs=srgb&w=1600 1600w" sizes="(max-width:860px) 100vw, 40vw" alt="A man presenting to a small team in an office" loading="lazy" decoding="async"><figcaption><span style="--c:#8a3ffc"></span>Presentations that land</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band sec alt" id="explore"><div class="wrap">
+  <p class="kicker" style="--c:#e0322b"><i></i>The map</p>
+  <h2>The manager pathway map</h2>
+  <p class="lede">A transition line takes you from expert to team leader, and the other lines carry you through priorities, meetings, communication, people, feedback, team climate and influence.</p>
+  <div class="ctrls">
+    <div class="bar">
+      <div class="seg"><span>Whose journey</span><div id="aud">
+        <button data-v="ic" aria-pressed="false">Individual contributor</button>
+        <button data-v="new" aria-pressed="true">New manager</button>
+        <button data-v="mom" aria-pressed="false">Manager of managers</button>
+      </div></div>
+      <div class="seg"><span>How far to go</span><div id="lvl">
+        <button data-v="1" aria-pressed="false">Basics</button>
+        <button data-v="2" aria-pressed="false">Up to intermediate</button>
+        <button data-v="3" aria-pressed="true">All levels</button>
+      </div></div>
+    </div>
+  </div>
+  <ul class="legend">
+    <li><svg width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="3.5"/></svg>Station</li>
+    <li><svg width="22" height="22" aria-hidden="true"><circle cx="11" cy="11" r="8" fill="none" stroke="currentColor" stroke-width="3.5"/></svg>Interchange</li>
+    <li><svg width="20" height="20" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="3" fill="currentColor"/></svg>Destination</li>
+    <li><b>Bold names</b>&nbsp;are Tom's workshops</li>
+  </ul>
+  <div class="mapcard"><div class="scroll"><svg id="map" viewBox="0 -44 1518 1004" role="img" aria-label="Transit map of manager skills"></svg></div></div>
+  <p class="hint">Tap or click any station to see what it covers. On a phone, swipe the map sideways.</p>
+  <div id="detail" aria-live="polite"></div>
+</div></section>
+
+
+<section class="quote" aria-label="Why the map exists">
+  <img class="qbg" src="https://images.unsplash.com/photo-1568992687947-868a62a9f521?ixlib=rb-4.1.0&fm=jpg&q=75&fit=crop&crop=entropy&cs=srgb&w=1000" srcset="https://images.unsplash.com/photo-1568992687947-868a62a9f521?ixlib=rb-4.1.0&fm=jpg&q=75&fit=crop&crop=entropy&cs=srgb&w=640 640w, https://images.unsplash.com/photo-1568992687947-868a62a9f521?ixlib=rb-4.1.0&fm=jpg&q=75&fit=crop&crop=entropy&cs=srgb&w=1000 1000w, https://images.unsplash.com/photo-1568992687947-868a62a9f521?ixlib=rb-4.1.0&fm=jpg&q=75&fit=crop&crop=entropy&cs=srgb&w=1600 1600w" sizes="100vw" alt="" aria-hidden="true" loading="lazy" decoding="async">
+  <div class="wrap"><blockquote><p>Most people are promoted for being great at their job. Nobody hands them the map for the new one.</p><footer>That's what this is for.</footer></blockquote></div>
+</section>
+
+<section class="band sec" id="diag"><div class="wrap">
+  <p class="kicker" style="--c:#0f9d58"><i></i>Diagnostic</p>
+  <h2>Work back from what you're seeing</h2>
+  <p class="lede">For managers of managers deciding where each person should develop, or for anyone taking an honest look at their own team. Tick everything that applies, then use each slider to say how strongly. The map shows the stations that help most, with bigger circles where more answers point, and a ranked list of where to focus appears below.</p>
+  <div class="sy-cols">
+    <div><h3>What are you not seeing that you'd like to see?</h3><ul class="sy" id="sy-see"></ul></div>
+    <div><h3>What are you seeing that you'd like to stop?</h3><ul class="sy" id="sy-stop"></ul></div>
+  </div>
+  <div id="sy-out" hidden></div>
+</div></section>
+
+<section class="band sec alt" id="suggested"><div class="wrap">
+  <p class="kicker" style="--c:#e9a800"><i></i>Suggested route</p>
+  <h2>A suggested route through <span id="rn">29</span> stops</h2>
+  <p class="lede">Tom's workshops in the order he runs them, with the transition, trust and team climate stops fitted in where they naturally fall. Tap a stop to find it on the map.</p>
+  <ol id="route"></ol>
+</div></section>
+
+<section class="band sec" id="network"><div class="wrap">
+  <p class="kicker" style="--c:#8a3ffc"><i></i>The network</p>
+  <h2>Ten lines, one network</h2>
+  <p class="lede">Every line heads towards a destination: the kind of team and the kind of leader you're building.</p>
+  <div class="lines" id="lines"></div>
+</div></section>
+
+<section class="band sec about" id="about"><div class="wrap">
+  <div class="roundel" aria-hidden="true">
+    <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="74" fill="none" stroke="#e0408a" stroke-width="26"/><rect x="6" y="84" width="188" height="32" rx="6" fill="#1a5fd0"/><text x="100" y="106" text-anchor="middle" style="fill:#fff;font:900 19px Overpass,sans-serif;letter-spacing:.06em">TOM SMYTH</text></svg>
+  </div>
+  <div>
+    <p class="kicker"><i style="background:#e9a800"></i>About Tom</p>
+    <h2>Workshops that move managers along the line</h2>
+    <p>Tom Smyth designs and delivers practical leadership and personal development workshops for people stepping into management, and for the leaders who develop them. Every bold station on this map is one of his workshops, built around real conversations, proven models and plenty of practice.</p>
+    <p>Use the map to see where you or your team are today, then talk to Tom about the stations that matter most to you.</p>
+    <ul class="chiprow">
+      <li>Communication</li><li>One-to-ones</li><li>Feedback</li><li>Coaching</li><li>Difficult conversations</li><li>Presentations</li><li>Performance reviews</li><li>Insights Discovery</li><li>MBTI</li><li>EQ-i 2.0</li><li>Thomas-Kilmann</li>
+    </ul>
+    <div class="btns">
+      <a class="btn-p" id="contact-btn" href="mailto:ts@tom-smyth.com?subject=Manager%20pathway%20map">Get in touch with Tom <span aria-hidden="true">→</span></a>
+      <a class="btn-g" href="#diag">Try the diagnostic</a>
+    </div>
+  </div>
+</div></section>
+
+<footer class="site-foot"><div class="wrap">
+  <span>© <span id="yr">2026</span> Tom Smyth · The manager pathway map</span>
+  <span class="credits">Photos on <a href="https://unsplash.com/?utm_source=manager_pathway_map&utm_medium=referral">Unsplash</a> by <a href="https://unsplash.com/@silverkblack?utm_source=manager_pathway_map&utm_medium=referral">Vitaly Gariev</a>, <a href="https://unsplash.com/@airfocus?utm_source=manager_pathway_map&utm_medium=referral">airfocus</a>, <a href="https://unsplash.com/@matthewosborn?utm_source=manager_pathway_map&utm_medium=referral">Matthew Osborn</a> and <a href="https://unsplash.com/@reddfrancisco?utm_source=manager_pathway_map&utm_medium=referral">Redd Francisco</a></span>
+  <span><a href="mailto:ts@tom-smyth.com">ts@tom-smyth.com</a></span>
+</div></footer>
+
+<script>
+{
+const U=44,XS=1.15;
+const A=['ic','new','mom'],M=['new','mom'];
+const OX='Google\'s Project Oxygen research on what great managers do',G12='Gallup\'s Q12 engagement research',AR='Google\'s Project Aristotle research on effective teams';
+const lines=[
+ {id:'self',name:'Transition line',to:'Your leadership style',c:'#e9a800',pts:[[2,2],[27,2]],aud:A},
+ {id:'pri',name:'Priorities line',to:'A focused team',c:'#1a5fd0',pts:[[2,4],[7,4],[9,6],[11,4],[17,4],[23,10],[27,10]],aud:A},
+ {id:'meet',name:'Meetings line',to:'Meetings worth having',c:'#e0322b',pts:[[2,6],[27,6]],aud:A},
+ {id:'com',name:'Communication line',to:'A trusted voice',c:'#8a3ffc',pts:[[2,8],[6,8],[8,10],[10,8],[11,8],[13,6],[15,8],[27,8]],aud:A},
+ {id:'ppl',name:'People line',to:'A high-performing team',c:'#0f9d58',pts:[[2,10],[23,10],[25,12],[27,14],[28,14]],aud:M},
+ {id:'fb',name:'Feedback line',to:'A feedback culture',c:'#f07c12',pts:[[2,12],[27,12]],aud:A},
+ {id:'lead',name:'Leading leaders line',to:'Leaders who grow leaders',c:'#0a9fb0',pts:[[11,10],[15,14],[24,14]],aud:['mom']},
+ {id:'inf',name:'Influence line',to:'Ideas that land',c:'#64748b',pts:[[2,18],[27,18]],aud:A},
+ {id:'clim',name:'Team climate line',to:'A team where people thrive',c:'#9a5b2e',pts:[[2,16],[27,16]],aud:A},
+ {id:'tool',name:'Toolkit circle line',to:'every line, for every role',c:'#e0408a',loop:1,pts:[],aud:A}
+];
+const L=Object.fromEntries(lines.map(l=>[l.id,l]));
+// n name, l lines, x y grid, v level, a audience, t chosen by Tom (bold), w step on the suggested route, src where it came from, s label side, k destination, d description
+const S=[
+ {n:'From expert to team leader',short:['From expert to','team leader'],l:['self'],x:5,y:2,v:1,a:M,t:1,w:1,src:'call',d:'The big transition: from being valued for your own expertise to being valued for what your team achieves. Letting go of doing it all yourself, and finding a new source of confidence.'},
+ {n:'Leading former peers',l:['self'],x:9,y:2,v:1,a:['new'],d:'Resetting relationships when yesterday\'s colleagues now report to you.'},
+ {n:'Building trust',l:['self'],x:13,y:2,v:2,a:A,t:1,w:1.5,src:'call',d:'Building trust with colleagues and clients using the Trust Equation: credibility, reliability and intimacy, divided by self-orientation.'},
+ {n:'Emotional intelligence',l:['self'],x:17,y:2,v:2,a:A,d:'Reading your own reactions and other people\'s, and choosing your response.'},
+ {n:'Staying in your high-performance zone',short:['Your high-','performance zone'],l:['self'],x:21,y:2,v:3,a:A,t:1,w:4,src:'call',d:'Knowing what you believe, feel and do when you are at your best, spotting the internal and external triggers that pull you out, and having strategies to get back in.'},
+ {n:'Leading through change',short:['Leading','through change'],l:['self'],x:24,y:2,v:3,a:A,t:1,w:28,src:'ask',d:'Helping people understand, accept and adapt to change, while managing your own reaction to it.'},
+ {n:'Your leadership style',l:['self'],x:27,y:2,v:3,a:A,k:1,d:'Destination: a way of leading that is authentically yours and that you can explain to others.'},
+
+ {n:'Prioritisation',l:['pri'],x:5,y:4,v:1,a:A,t:1,w:5,src:'ws',d:'Choosing what matters most when everything feels urgent.'},
+ {n:'Setting agendas',l:['pri','meet'],x:9,y:6,v:1,a:A,t:1,src:'call',s:'b',d:'Deciding what a meeting is for, what goes on it and what stays off.'},
+ {n:'Goal setting',l:['pri'],x:11,y:4,v:2,a:A,t:1,w:8,src:'ws',d:'Turning direction into clear, measurable goals for yourself and the team.'},
+ {n:'Saying no',l:['pri'],x:15,y:4,v:2,a:A,d:'Protecting priorities by declining or deferring work, without damaging relationships.'},
+ {n:'Delegation',l:['pri','ppl'],x:23,y:10,v:3,a:M,t:1,w:9,src:'ws',s:'bl',d:'Handing over the right work to the right person, with the right level of support.'},
+ {n:'Empowering, not micromanaging',short:['Empowering, not','micromanaging'],l:['pri'],x:25,y:10,v:3,a:M,t:1,w:10,src:OX,d:'Giving people ownership and room to decide, and resisting the urge to check every detail.'},
+ {n:'A focused team',l:['pri'],x:27,y:10,v:3,a:M,k:1,s:'ar',d:'Destination: a team that knows what matters and spends its time there.'},
+
+ {n:'Owning your calendar',l:['meet'],x:5,y:6,v:1,a:A,d:'Deciding which meetings you need to be in, and which ones you don\'t.'},
+ {n:'Effective team meetings',short:['Effective','team meetings'],l:['meet','com'],x:13,y:6,v:2,a:A,t:1,w:6,src:'ws',d:'Chairing well: starting on time, keeping focus, drawing everyone in and landing outcomes.'},
+ {n:'Decision-making',l:['meet'],x:17,y:6,v:2,a:A,t:1,w:7,src:OX,d:'Being clear how a decision will be made, who makes it and when, then making it.'},
+ {n:'Actions and follow-up',l:['meet'],x:21,y:6,v:3,a:A,d:'Capturing owners and deadlines, and checking things actually happen.'},
+ {n:'Meetings worth having',l:['meet'],x:27,y:6,v:3,a:A,k:1,d:'Destination: fewer, shorter meetings that people are glad they came to.'},
+
+ {n:'Effective communication',short:['Effective','communication'],l:['com'],x:4,y:8,v:1,a:A,t:1,w:2,src:'ws',d:'The fundamentals: clarity, tone, choosing the right channel and checking you were understood.'},
+ {n:'Listening and asking powerful questions',short:['Listening and','powerful questions'],l:['com','ppl'],x:8,y:10,v:1,a:A,t:1,w:2.5,src:'ws',s:'b',d:'Listening at the internal, external and global levels, and using open questions and the question funnel to understand before offering ideas. The foundation of one-to-ones and coaching.'},
+ {n:'Presentation skills',short:['Presentation','skills'],l:['com'],x:16,y:8,v:2,a:A,t:1,w:21,src:'ws',d:'Structuring a message and delivering it with confidence to a room or a screen.'},
+ {n:'Managing upwards',short:['Managing','upwards'],l:['com'],x:19,y:8,v:2,a:A,t:1,w:22,src:'ask',d:'Building a strong working relationship with your own manager: keeping them informed, making the case and asking for what you need.'},
+ {n:'Managing stakeholders',l:['com'],x:24,y:8,v:3,a:A,d:'Knowing who cares about your work, what they need and how to keep them on side.'},
+ {n:'A trusted voice',l:['com'],x:27,y:8,v:3,a:A,k:1,d:'Destination: people seek out your view and act on it.'},
+
+ {n:'Effective one-to-ones',short:['Effective','one-to-ones'],l:['ppl'],x:5,y:10,v:1,a:M,t:1,w:3,src:'ws',d:'Regular one-to-ones that build the relationship: strengths, goals, wellbeing and how each person likes to work.'},
+ {n:'Coaching',l:['ppl','lead'],x:11,y:10,v:2,a:M,t:1,w:13,src:'ws',d:'Helping people find their own answers through questions rather than telling, using the CEDAR model: Context, Examine, Diagnose, Action, Review.'},
+ {n:'Team building',short:['Team','building'],l:['ppl'],x:13.5,y:10,v:2,a:M,t:1,w:16,src:'ws',d:'Turning a group of individuals into a team with shared purpose, trust and ways of working.'},
+ {n:'Interview skills',short:['Interview','skills'],l:['ppl'],x:16,y:10,v:2,a:M,t:1,w:26,src:'ws',d:'Hiring well: structured interviews, good questions and fair decisions.'},
+ {n:'Training',l:['ppl'],x:18.5,y:10,v:2,a:A,t:1,w:23,src:'ws',d:'Passing on skills and knowledge so others can do the work well.'},
+ {n:'Mentoring',l:['ppl'],x:21,y:10,v:3,a:A,t:1,w:24,src:'ws',d:'Sharing your experience to help someone grow their career over time.'},
+ {n:'Performance reviews and appraisals',short:['Performance','reviews'],l:['ppl','fb'],x:25,y:12,v:3,a:M,t:1,w:25,src:'ws',s:'bl',d:'Preparing for and holding fair, useful performance conversations, formal and informal.'},
+ {n:'A high-performing team',l:['ppl'],x:28,y:14,v:3,a:M,k:1,s:'b',d:'Destination: a team that delivers, grows and looks after each other.'},
+
+ {n:'Recognition',l:['fb'],x:5,y:12,v:1,a:A,t:1,w:12,src:G12,s:'b',d:'Noticing good work and saying so, specifically and often.'},
+ {n:'Feedback',l:['fb'],x:9,y:12,v:1,a:A,t:1,w:11,src:'ws',s:'b',d:'Specific, timely feedback that people can act on, both praise and correction, using the SBI model: Situation, Behaviour, Impact.'},
+ {n:'Receiving feedback',l:['fb'],x:12,y:12,v:2,a:A,s:'b',d:'Asking for feedback and taking it well, so your team knows it works both ways.'},
+ {n:'Growth and career conversations',short:['Growth and career','conversations'],l:['fb'],x:15,y:12,v:2,a:M,t:1,w:14,src:G12+' and '+OX,s:'b',d:'Regular conversations about each person\'s progress, ambitions and next steps.'},
+ {n:'Difficult conversations',short:['Difficult','conversations'],l:['fb'],x:17.5,y:12,v:2,a:A,t:1,w:20,src:'ws',s:'b',d:'Raising difficult issues early, calmly and respectfully.'},
+ {n:'Managing conflict',short:['Managing','conflict'],l:['fb'],x:19.5,y:12,v:2,a:A,t:1,w:20.5,src:'call',s:'b',p:'Thomas-Kilmann (TKI)',d:'Recognising conflict early, choosing the right approach from the five Thomas-Kilmann modes, and turning disagreement into healthy debate.'},
+ {n:'Holding people accountable',short:['Holding people','accountable'],l:['fb'],x:21.5,y:12,v:3,a:M,t:1,w:15,src:'ws',s:'b',d:'Agreeing clear commitments, following up, and acting when things slip.'},
+ {n:'A feedback culture',l:['fb'],x:27,y:12,v:3,a:A,k:1,s:'b',d:'Destination: feedback flows every day, in every direction.'},
+
+ {n:'Coaching your managers',l:['lead'],x:15,y:14,v:2,a:['mom'],s:'b',d:'Developing the managers who report to you, rather than managing their teams for them.'},
+ {n:'Building a leadership team',l:['lead'],x:18,y:14,v:2,a:['mom'],s:'b',d:'Getting your managers working as one team, not a collection of separate teams.'},
+ {n:'Setting direction',l:['lead'],x:21,y:14,v:3,a:['mom'],s:'b',d:'Translating strategy into a clear direction that several teams can follow.'},
+ {n:'Leaders who grow leaders',l:['lead'],x:24,y:14,v:3,a:['mom'],k:1,s:'b',d:'Destination: a bench of managers ready to step up.'},
+
+ {n:'Inclusion',l:['clim'],x:6,y:16,v:1,a:A,t:1,w:18,src:OX,s:'b',d:'Making sure every voice is heard and everyone can contribute and belong.'},
+ {n:'Caring for wellbeing',short:['Caring for','wellbeing'],l:['clim'],x:10,y:16,v:1,a:M,t:1,w:19,src:OX+' and '+G12,s:'b',d:'Showing genuine care for people as people, and noticing when someone is struggling.'},
+ {n:'Psychological safety',short:['Psychological','safety'],l:['clim'],x:15,y:16,v:2,a:A,t:1,w:17,src:AR,s:'b',d:'A team where people can speak up, admit mistakes and take risks without fear.'},
+ {n:'Managing hybrid and remote teams',short:['Hybrid and','remote teams'],l:['clim'],x:21,y:16,v:3,a:M,t:1,w:27,src:'ask',s:'b',d:'Keeping connection, fairness and clarity when people work in different places.'},
+ {n:'The five stages of team development',short:['Five stages of','team development'],l:['clim'],x:12.5,y:16,v:2,a:M,t:1,w:15.5,src:'ws',s:'b',d:'Forming, storming, norming, performing and adjourning: what each stage looks like, what gets in the way, and what the team needs from you to move forward.'},
+ {n:'Agreeing ways of working',short:['Agreeing ways','of working'],l:['clim'],x:18,y:16,v:2,a:A,t:1,w:16.5,src:'ws',s:'b',p:'Insights Discovery, Myers-Briggs (MBTI), Bolton & Bolton social styles',d:'The team defines its own working norms, using what Insights Discovery and Myers-Briggs reveal about how each person prefers to work and communicate.'},
+
+ {n:'Beginning with the end in mind',short:['Beginning with','the end in mind'],l:['inf'],x:5,y:18,v:1,a:A,t:1,w:8.5,src:'ws',s:'b',d:'Agreeing what done looks like before discussing solutions: what will be different, how you will know it worked, and who will notice first.'},
+ {n:'Advocacy and inquiry',short:['Advocacy','and inquiry'],l:['inf'],x:9,y:18,v:1,a:A,t:1,w:2.6,src:'ws',s:'b',d:'Balancing telling and asking: lead with inquiry, make your reasoning visible when you advocate, and switch back to inquiry when you meet resistance.'},
+ {n:'Calibrating your communication',short:['Calibrating your','communication'],l:['inf'],x:13,y:18,v:2,a:A,t:1,w:21.3,src:'ws',s:'b',d:'Chunking up to the big picture or down to the detail, so your message sits at the right level for your audience.'},
+ {n:'Business storytelling',short:['Business','storytelling'],l:['inf'],x:16.5,y:18,v:2,a:A,t:1,w:21.5,src:'ws',s:'b',d:'Using setting, characters, conflict and resolution, Me-Us-It, and answer first or answer last to make a message memorable and persuasive.'},
+ {n:'Challenging assumptions',short:['Challenging','assumptions'],l:['inf'],x:21,y:18,v:3,a:A,t:1,w:22.6,src:'ws',s:'b',d:'Testing which limits are real: brick walls, inflexible walls, flexible walls and self-imposed walls.'},
+ {n:'Influencing and persuasion',short:['Influencing and','persuasion'],l:['inf'],x:24,y:18,v:3,a:A,t:1,w:22.5,src:'ws',s:'b',d:'Using your sources of power (position, task, personal, relationship, knowledge) and the principles of persuasion ethically to move decisions forward.'},
+ {n:'Ideas that land',l:['inf'],x:27,y:18,v:3,a:A,k:1,s:'b',d:'Destination: people understand, remember and act on what you say.'},
+ {n:'A team where people thrive',short:['A team where','people thrive'],l:['clim'],x:27,y:16,v:3,a:A,k:1,s:'b',d:'Destination: people feel safe, included and cared for, and do their best work.'},
+
+ {n:'Insights Discovery',l:['tool'],x:6,y:.6,v:0,a:A,t:1,src:'tool',p:'Agreeing ways of working, Effective communication, From expert to team leader',d:'Colour energies for understanding your own style and adapting to others.'},
+ {n:'Myers-Briggs (MBTI)',short:['Myers-Briggs','(MBTI)'],l:['tool'],x:11,y:.6,v:0,a:A,t:1,src:'tool',p:'Agreeing ways of working, Your leadership style, Growth and career conversations',d:'Personality preferences that shape how people take in information and make decisions.'},
+ {n:'EQ-i 2.0',l:['tool'],x:17,y:.6,v:0,a:A,t:1,src:'tool',p:'Emotional intelligence, Staying in your high-performance zone',d:'Emotional intelligence assessment across self-perception, expression, relationships, decisions and stress.'},
+ {n:'Bolton & Bolton social styles',short:['Bolton & Bolton','social styles'],l:['tool'],x:9,y:19.6,v:0,a:A,t:1,src:'tool',s:'b',p:'Calibrating your communication, Feedback, Managing upwards',d:'Four social styles, and how to flex your approach to work well with each.'},
+ {n:'Thomas-Kilmann (TKI)',short:['Thomas-Kilmann','(TKI)'],l:['tool'],x:17,y:19.6,v:0,a:A,t:1,src:'tool',s:'b',p:'Managing conflict, Difficult conversations, Holding people accountable',d:'Five conflict modes, from competing to avoiding, and when each one helps.'}
+];
+const SY=[
+ {q:'stop',t:'People stay quiet in meetings and rarely challenge',s:['psychological-safety','building-trust','effective-team-meetings','listening-and-asking-powerful-questions']},
+ {q:'stop',t:'Meetings overrun and end without decisions',s:['setting-agendas','effective-team-meetings','decision-making','actions-and-follow-up']},
+ {q:'stop',t:'The manager still does the work themselves and becomes the bottleneck',s:['from-expert-to-team-leader','delegation','empowering-not-micromanaging','coaching']},
+ {q:'stop',t:'The team waits for permission before acting',s:['empowering-not-micromanaging','delegation','building-trust','goal-setting']},
+ {q:'stop',t:'Deadlines slip and commitments get dropped',s:['holding-people-accountable','goal-setting','prioritisation','actions-and-follow-up']},
+ {q:'stop',t:'Everything is urgent and the team is firefighting',s:['prioritisation','saying-no','beginning-with-the-end-in-mind','goal-setting']},
+ {q:'stop',t:'Conflict is avoided, or it turns personal',s:['managing-conflict','difficult-conversations','agreeing-ways-of-working','thomas-kilmann-tki']},
+ {q:'stop',t:'Problems surface late, as surprises',s:['feedback','effective-one-to-ones','psychological-safety','building-trust']},
+ {q:'stop',t:'Underperformance is tolerated and left unaddressed',s:['difficult-conversations','holding-people-accountable','feedback','performance-reviews-and-appraisals']},
+ {q:'stop',t:'Stress, burnout and rising sick days',s:['staying-in-your-high-performance-zone','caring-for-wellbeing','prioritisation','effective-one-to-ones']},
+ {q:'stop',t:'Good people leaving',s:['growth-and-career-conversations','recognition','mentoring','effective-one-to-ones']},
+ {q:'stop',t:'Friction and silos between team members',s:['the-five-stages-of-team-development','agreeing-ways-of-working','team-building','insights-discovery']},
+ {q:'stop',t:'Updates and presentations that lose the room',s:['presentation-skills','business-storytelling','calibrating-your-communication','beginning-with-the-end-in-mind']},
+ {q:'stop',t:'Proposals that senior leaders turn down',s:['influencing-and-persuasion','managing-upwards','managing-stakeholders','advocacy-and-inquiry']},
+ {q:'stop',t:'Managers still solving their own team\'s problems for them',s:['coaching-your-managers','delegation','empowering-not-micromanaging','coaching']},
+
+ {q:'see',t:'People bringing ideas and constructive challenge',s:['psychological-safety','inclusion','advocacy-and-inquiry','listening-and-asking-powerful-questions']},
+ {q:'see',t:'People owning decisions without escalating everything',s:['empowering-not-micromanaging','delegation','coaching','decision-making']},
+ {q:'see',t:'Regular, honest feedback in both directions',s:['feedback','receiving-feedback','recognition','building-trust']},
+ {q:'see',t:'Clear priorities that everyone on the team can name',s:['goal-setting','prioritisation','effective-communication','beginning-with-the-end-in-mind']},
+ {q:'see',t:'People developing and stepping up',s:['growth-and-career-conversations','coaching','training','mentoring']},
+ {q:'see',t:'The manager thinking ahead, not just keeping things running',s:['from-expert-to-team-leader','delegation','challenging-assumptions','leading-through-change']},
+ {q:'see',t:'Change adopted smoothly rather than resisted',s:['leading-through-change','effective-communication','business-storytelling','building-trust']},
+ {q:'see',t:'Strong relationships with other teams and stakeholders',s:['managing-stakeholders','influencing-and-persuasion','building-trust','bolton-and-bolton-social-styles']},
+ {q:'see',t:'A connected team across office and remote',s:['managing-hybrid-and-remote-teams','effective-one-to-ones','agreeing-ways-of-working','inclusion']},
+ {q:'see',t:'Calm, confident handling of tough moments',s:['difficult-conversations','managing-conflict','emotional-intelligence','eq-i-2-0']},
+ {q:'see',t:'Good hiring decisions and new starters who settle in fast',s:['interview-skills','the-five-stages-of-team-development','agreeing-ways-of-working','training']},
+ {q:'see',t:'Managers who work together as one leadership team',s:['building-a-leadership-team','agreeing-ways-of-working','setting-direction','building-trust']}
+];
+const slug=s=>s.n.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+S.forEach(s=>s.id=slug(s));
+const SRC={ws:'One of Tom\'s workshops',call:'Named by Tom',ask:'Added at Tom\'s request',tool:'A profiling tool Tom uses'};
+const LV=['All levels','Basics','Intermediate','Advanced'],AU={ic:'Individual contributors',new:'New managers',mom:'Managers of managers'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function wrap(s){if(s.short)return s.short;const w=s.n.split(' ');if(s.n.length<=11)return[s.n];let best=[s.n],bd=1e9;for(let i=1;i<w.length;i++){const a=w.slice(0,i).join(' '),b=w.slice(i).join(' '),d=Math.max(a.length,b.length);if(d<bd){bd=d;best=[a,b]}}return best}
+const X=v=>Math.round(v*U*XS),Y=v=>v*U;
+let svg='';
+const Z=[[0,10.5,'Zone 1 · Basics','--z1'],[10.5,20,'Zone 2 · Intermediate','--z2'],[20,30,'Zone 3 · Advanced','--z3']];
+svg+=Z.map(([a,b,t,c])=>`<rect x="${X(a)}" y="-44" width="${X(b)-X(a)}" height="1004" fill="var(${c})"/><text class="zl" x="${X(a)+16}" y="944">${t}</text>`).join('');
+svg+=[10.5,20].map(v=>`<line x1="${X(v)}" y1="-44" x2="${X(v)}" y2="960" stroke="var(--rule)" stroke-dasharray="4 6"/>`).join('');
+svg+=`<rect class="ln" data-l="tool" x="${X(.4)}" y="${Y(.6)}" width="${X(29.6)-X(.4)}" height="${Y(19)}" rx="52" fill="none" stroke="#e0408a" stroke-width="9"/>`;
+svg+=lines.filter(l=>!l.loop).map(l=>`<polyline class="ln" data-l="${l.id}" points="${l.pts.map(([x,y])=>X(x)+','+Y(y)).join(' ')}" fill="none" stroke="${l.c}" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>`).join('');
+svg+=`<rect x="${X(2)-14}" y="${Y(1.55)}" width="28" height="${Y(16.9)}" rx="14" fill="var(--bg)" stroke="var(--ink)" stroke-width="5"/><text class="term" transform="translate(${X(1.2)},${Y(10)}) rotate(-90)" text-anchor="middle" style="font-size:18px">Day one</text>`;
+svg+=S.map((s,i)=>{
+ const x=X(s.x),y=Y(s.y),ln=L[s.l[0]],side=s.s||'a',ls=wrap(s);
+ let mark;
+ if(s.k)mark=`<rect class="ring" x="${x-11}" y="${y-11}" width="22" height="22" rx="5" fill="${ln.c}" stroke="var(--ink)" stroke-width="3"/>`;
+ else if(s.l.length>1)mark=`<circle class="ring" cx="${x}" cy="${y}" r="11" fill="var(--bg)" stroke="var(--ink)" stroke-width="4"/>`;
+ else mark=`<circle class="ring" cx="${x}" cy="${y}" r="7" fill="var(--bg)" stroke="${ln.c}" stroke-width="4"/>`;
+ const lh=16,below=side[0]==='b',anc=side[1]==='r'?'start':side[1]==='l'?'end':'middle',dx=side[1]==='r'?10:side[1]==='l'?-10:0;
+ const y0=below?y+27:y-18-(ls.length-1)*lh;
+ const cls=s.k?'term':'lbl'+(s.t?' tom':'');
+ const txt=ls.map((t,j)=>`<tspan x="${x+dx}" y="${y0+j*lh}">${esc(t)}</tspan>`).join('');
+ return `<g class="st" data-i="${i}" tabindex="0" role="button" aria-label="${esc(s.n)}"><circle cx="${x}" cy="${y}" r="22" fill="transparent"/><circle class="halo" cx="${x}" cy="${y}" r="0" fill="${ln.c}" fill-opacity=".28"/>${mark}<text class="${cls}" text-anchor="${anc}">${txt}</text></g>`;
+}).join('');
+const map=document.getElementById('map');map.innerHTML=svg;
+const route=S.filter(s=>s.w).sort((a,b)=>a.w-b.w);route.forEach((s,i)=>s.w=i+1);document.getElementById('rn').textContent=route.length;
+const st={aud:'new',lvl:3,sel:S.findIndex(s=>s.w===1)};
+function vis(s){return st.focus?st.focus.has(s.id):s.a.includes(st.aud)&&s.v<=st.lvl}
+function render(){
+ const fmax=st.focus?Math.max(...st.focus.values()):1;
+ map.querySelectorAll('.st').forEach(g=>{const s=S[g.dataset.i];g.classList.toggle('off',!vis(s));g.classList.toggle('sel',+g.dataset.i===st.sel);const v=st.focus?.get(s.id)||0;g.querySelector('.halo').setAttribute('r',v?Math.round(14+16*v/fmax):0)});
+ map.querySelectorAll('.ln').forEach(p=>p.classList.toggle('off',!L[p.dataset.l].aud.includes(st.aud)));
+ document.querySelectorAll('#route li').forEach(li=>{const s=S[li.dataset.i];li.classList.toggle('off',!vis(s));li.classList.toggle('on',+li.dataset.i===st.sel)});
+ const s=S[st.sel];
+ const chips=s.l.map(id=>`<span class="chip" style="background:${L[id].c}">${esc(L[id].name)}</span>`).join('')+`<span class="chip plain">${LV[s.v]}</span>`+(s.w?`<span class="chip plain">Route stop ${s.w}</span>`:'');
+ const type=s.k?'Destination at the end of the line':s.l.length>1?'Interchange between '+s.l.map(id=>L[id].name).join(' and '):s.l[0]==='tool'?'Toolkit stop, reachable from every line and every role':'Stop on the '+L[s.l[0]].name;
+ const src=s.src?(SRC[s.src]||('From '+s.src+', added at Tom\'s request')):'My guess, to confirm';
+ document.getElementById('detail').innerHTML=`<div><div class="chips">${chips}</div><h3>${esc(s.n)}</h3><p>${esc(s.d)}</p></div><dl class="dl"><dt>Level</dt><dd>${LV[s.v]}</dd><dt>For</dt><dd>${s.a.map(a=>AU[a]).join(', ')}</dd><dt>Station type</dt><dd>${esc(type)}</dd>${s.p?`<dt>Pairs with</dt><dd>${esc(s.p)}</dd>`:''}</dl>`;
+}
+function select(i,push){st.sel=i;render();if(push&&location.hash!=='#'+S[i].id)location.hash=S[i].id}
+function pick(e){const g=e.target.closest('.st');if(g)select(+g.dataset.i,1)}
+map.addEventListener('click',pick);
+map.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}});
+function fromHash(){const i=S.findIndex(s=>'#'+s.id===location.hash);if(i>=0)select(i,0)}
+addEventListener('hashchange',fromHash);
+for(const [id,key,num] of [['aud','aud',0],['lvl','lvl',1]]){
+ const box=document.getElementById(id);
+ box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st[key]=num?+b.dataset.v:b.dataset.v;box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+}
+const R=document.getElementById('route');
+R.innerHTML=route.map(s=>`<li data-i="${S.indexOf(s)}"><button type="button"><i style="background:${L[s.l[0]].c}"></i><span><b>${s.w}. ${esc(s.n)}</b><small>${esc(L[s.l[0]].name)} · ${LV[s.v]}</small></span></button></li>`).join('');
+R.addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;select(+li.dataset.i,1);document.getElementById('map').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})});
+document.getElementById('lines').innerHTML=lines.map(l=>{
+ const stops=S.filter(s=>s.l.includes(l.id)).sort((a,b)=>a.x-b.x||a.y-b.y);
+ const who=l.aud.length===3?'Everyone':l.aud.map(a=>AU[a]).join(' and ');
+ return `<div class="line" style="--c:${l.c}"><h4 style="color:${l.c}">${esc(l.name)}<small>${l.loop?'Circles the network, linking':'Towards'} ${esc(l.to[0].toLowerCase()+l.to.slice(1))}. ${who}.</small></h4><ul class="stops">${stops.map(s=>`<li class="${s.k?'t':s.t?'k':''}">${esc(s.n)}</li>`).join('')}</ul></div>`;
+}).join('');
+addEventListener('claude:export',e=>e.detail.setRows('#route',route.map(s=>({Step:String(s.w),Station:s.n,Line:L[s.l[0]].name,Level:LV[s.v],For:s.a.map(a=>AU[a]).join(', '),Source:s.src?(SRC[s.src]||s.src):'Guess'}))));
+const byId=Object.fromEntries(S.map((s,i)=>[s.id,i]));
+SY.forEach(y=>y.s.forEach(id=>{if(!(id in byId))console.warn('missing station',id)}));
+const LVL=['','A little','Somewhat','Noticeably','A lot','Very strongly'];
+const symRow=(y,i)=>`<li class="syr"><label for="sy-c-${i}"><input type="checkbox" id="sy-c-${i}" data-y="${i}"><span>${esc(y.t)}</span></label><div class="syk"><input type="range" id="sy-r-${i}" data-y="${i}" min="1" max="5" step="1" value="3" disabled aria-label="How strongly: ${esc(y.t)}"><output id="sy-o-${i}">${LVL[3]}</output></div></li>`;
+const symList=q=>SY.map((y,i)=>[y,i]).filter(([y])=>y.q===q).map(([y,i])=>symRow(y,i)).join('');
+document.getElementById('sy-see').innerHTML=symList('see');document.getElementById('sy-stop').innerHTML=symList('stop');
+const out=document.getElementById('sy-out');
+st.sym={};
+function applySym(){
+ const sc=new Map();
+ for(const [i,v] of Object.entries(st.sym))SY[i].s.forEach(id=>sc.set(id,(sc.get(id)||0)+v));
+ SY.forEach((y,i)=>{const on=i in st.sym,c=document.getElementById('sy-c-'+i),r=document.getElementById('sy-r-'+i);c.checked=on;r.disabled=!on;if(on)r.value=st.sym[i];document.getElementById('sy-o-'+i).textContent=on?LVL[st.sym[i]]:'';c.closest('li').classList.toggle('on',on)});
+ st.focus=sc.size?sc:null;st.saved=false;render();prepPic();
+ const n=Object.keys(st.sym).length;
+ if(!n){out.hidden=true;return}
+ const max=Math.max(...sc.values()),rows=[...sc].filter(([id])=>id in byId).sort((a,b)=>b[1]-a[1]||byId[a[0]]-byId[b[0]]);
+ out.hidden=false;
+ out.innerHTML=`<p class="sy-h"><b>Where to focus</b>, from ${n} ${n===1?'answer':'answers'}. Stops matched by more answers, or by stronger ones, come first.</p><ol class="sy-rank">${rows.map(([id,v])=>{const s=S[byId[id]];return `<li><button type="button" data-st="${byId[id]}"><i style="background:${L[s.l[0]].c}"></i><span class="nm"><b>${esc(s.n)}</b><small>${esc(L[s.l[0]].name)} · ${LV[s.v]}</small></span><span class="bar"><span style="width:${Math.round(v/max*100)}%;background:${L[s.l[0]].c}"></span></span></button></li>`}).join('')}</ol><p class="sy-save"><span style="flex:1 1 280px"><b>This page doesn't keep your answers.</b> Download your results before you leave, or you'll lose them.</span><span class="sy-who" ${ENDPOINT?'':'hidden'}><input id="sy-name" autocomplete="name" placeholder="Your name (optional)" aria-label="Your name (optional)"><input id="sy-email" type="email" autocomplete="email" placeholder="Your email" aria-label="Your email"><input id="sy-org" autocomplete="organization" placeholder="Organisation (optional)" aria-label="Organisation (optional)"><small>When you download or email your results, a copy of your answers goes to Tom Smyth so he can help you plan the right workshop. To have your PDF emailed to you, add your email address. Tom is copied in so he can follow up.</small></span><span class="sy-dls"><button type="button" id="sy-pdf">Download PDF</button><button type="button" id="sy-pic">Download picture</button></span></p><div class="sy-act"><button type="button" id="sy-map">Show on the map</button><a class="btn" id="sy-mail" href="${esc(mailHref())}">Email my results</a><button type="button" id="sy-copy">Copy results</button><button type="button" id="sy-clear">Clear all</button></div><p class="sy-note">${ENDPOINT?'Email my results sends your branded PDF to the email address above, with Tom Smyth (<b>'+CC+'</b>) copied in.':'Email my results opens your share menu with the picture and the text together (choose Mail). If your browser can\'t do that, the picture downloads and your email opens so you can attach it. Emailed results copy in Tom Smyth at <b>'+CC+'</b>.'}${ENDPOINT?'':' If your email app doesn\'t open, use Copy results and paste them into an email to that address.'} <span id="sy-msg" role="status"></span></p>`;
+}
+function resultsText(){
+ const sc=st.focus||new Map(),d=new Date();
+ const date=d.toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'});
+ const pick=q=>Object.entries(st.sym).filter(([i])=>SY[i].q===q).map(([i,v])=>`- ${SY[i].t} (${LVL[v]})`);
+ const see=pick('see'),stop=pick('stop');
+ const rows=[...sc].filter(([id])=>id in byId).sort((a,b)=>b[1]-a[1]||byId[a[0]]-byId[b[0]]);
+ return ['Manager pathway map: where to focus',date,'',
+  ...(see.length?['What I would like to see more of:',...see,'']:[]),
+  ...(stop.length?['What I would like to stop:',...stop,'']:[]),
+  'Where to focus, most needed first:',
+  ...rows.map(([id,v],k)=>{const x=S[byId[id]];return `${k+1}. ${x.n} (${L[x.l[0]].name}, ${LV[x.v]})`})].join('\n');
+}
+const BR={navy:'#001D35',purple:'#7030A0',coral:'#FF5A36',paper:'#FAF8F5',ink:'#313231',mute:'#6b6a68',rule:'#E6E1DA'};
+const HF='Montserrat,Overpass,"Helvetica Neue",Arial,sans-serif',BF='"Open Sans",Overpass,"Helvetica Neue",Arial,sans-serif';
+let LOGO=null;async function brandLogo(){if(LOGO)return LOGO;try{const im=new Image();im.src='../img/logo.png';await im.decode();LOGO=im}catch(e){}return LOGO}
+async function brandFonts(){await brandLogo();try{await Promise.all(['800 20px Montserrat','900 20px Montserrat','400 20px "Open Sans"','600 20px "Open Sans"','700 20px "Open Sans"'].map(f=>document.fonts.load(f)))}catch(e){}}
+function siteUrl(){return (location.host+location.pathname).replace(/index\.html$/,'').replace(/\/$/,'')}
+function brandHeader(c,W,title,sub){
+ c.fillStyle=BR.navy;c.fillRect(0,0,W,176);
+ c.fillStyle=BR.purple;c.fillRect(0,176,W*.72,8);c.fillStyle=BR.coral;c.fillRect(W*.72,176,W*.28,8);
+ c.textBaseline='alphabetic';let tx=56;
+ if(LOGO){const h=128,w=Math.round(h*LOGO.width/LOGO.height)+24;c.fillStyle='#fff';c.beginPath();c.roundRect(W-56-w,24,w,h,16);c.fill();c.drawImage(LOGO,W-56-w+12,36,w-24,h-24)}
+ c.fillStyle='#fff';c.font='900 22px '+HF;c.letterSpacing='4px';c.fillText('TOM SMYTH',tx,58);
+ c.fillStyle=BR.coral;c.font='800 12px '+HF;c.letterSpacing='3px';c.fillText('TRANSFORMATIONAL CHANGE',tx,80);c.letterSpacing='0px';
+ c.fillStyle='#fff';c.font='800 36px '+HF;c.fillText(title,56,134);
+ c.fillStyle='#b9c3cf';c.font='400 17px '+BF;c.fillText(sub,56,160);
+}
+function brandFooter(c,W,y){
+ c.fillStyle=BR.purple;c.beginPath();c.roundRect(56,y,W-112,128,18);c.fill();
+ c.fillStyle='#fff';c.font='800 24px '+HF;c.fillText('Ready to build these skills with your team?',88,y+46);
+ c.font='400 17px '+BF;c.fillStyle='#efe6f6';c.fillText('Tom Smyth runs leadership, management and team development workshops, on-site and virtually.',88,y+76);
+ c.font='700 17px '+BF;c.fillStyle='#fff';c.fillText(CC,88,y+104);
+ c.fillStyle=BR.mute;c.font='400 14px '+BF;c.fillText('Tom Smyth – Transformational Change  ·  Dublin',56,y+164);
+}
+async function resultsPicture(){
+ await brandFonts();
+ const sc=st.focus||new Map(),rows=[...sc].filter(([id])=>id in byId).sort((a,b)=>b[1]-a[1]||byId[a[0]]-byId[b[0]]),max=Math.max(1,...sc.values());
+ const W=1200,P=56,G=16,CW=(W-2*P-G)/2;
+ const date=new Date().toLocaleDateString('en-IE',{day:'numeric',month:'long',year:'numeric'});
+ const pick=q=>Object.entries(st.sym).filter(([i])=>SY[i].q===q).map(([i,v])=>[SY[i].t,LVL[v]]);
+ const groups=[['What I would like to see more of',pick('see')],['What I would like to stop',pick('stop')]].filter(g=>g[1].length);
+ const m=document.createElement('canvas').getContext('2d');
+ const wrap=(t,font,w)=>{m.font=font;const out=[];let ln='';for(const wd of t.split(' ')){const tr=ln?ln+' '+wd:wd;if(m.measureText(tr).width>w&&ln){out.push(ln);ln=wd}else ln=tr}if(ln)out.push(ln);return out};
+ const NF='800 19px '+HF,SF='400 15px '+BF,YF='400 17px '+BF;
+ const cards=rows.map(([id,v])=>{const x=S[byId[id]],nm=wrap(x.n,NF,CW-56-112);return{x,v,nm,h:Math.max(84,40+nm.length*25+12)}});
+ const rowsH=[];for(let i=0;i<cards.length;i+=2)rowsH.push(Math.max(cards[i].h,cards[i+1]?.h||0));
+ const sym=groups.map(([h,it])=>[h,it.map(([t,l])=>wrap(t+'  ('+l+')',YF,W-2*P-28))]);
+ const symH=sym.reduce((a,[,it])=>a+40+it.reduce((b,l)=>b+l.length*26+6,0)+14,0);
+ const gridH=rowsH.reduce((a,b)=>a+b+G,0);
+ const H=184+36+symH+50+gridH+24+128+190;
+ const cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;const c=cv.getContext('2d');c.scale(2,2);
+ c.fillStyle=BR.paper;c.fillRect(0,0,W,H);
+ brandHeader(c,W,'Where to focus',`Your manager pathway results  ·  ${date}  ·  from ${Object.keys(st.sym).length} answers`);
+ let y=184+36;
+ for(const [h,it] of sym){c.fillStyle=BR.navy;c.font='800 19px '+HF;c.fillText(h,P,y+24);y+=40;
+  for(const ls of it){c.fillStyle=BR.coral;c.beginPath();c.arc(P+7,y+13,5,0,7);c.fill();c.fillStyle=BR.ink;c.font=YF;ls.forEach((t,k)=>c.fillText(t,P+24,y+19+k*26));y+=ls.length*26+6}
+  y+=14}
+ c.fillStyle=BR.navy;c.font='800 19px '+HF;c.fillText('Most needed first',P,y+24);const hw=c.measureText('Most needed first').width;
+ c.font='400 15px '+BF;c.fillStyle=BR.mute;c.fillText('Stops matched by more answers, or by stronger ones, come first.',P+hw+20,y+24);y+=50;
+ cards.forEach((cd,i)=>{const col=i%2,r=i>>1,x0=P+col*(CW+G),y0=y+rowsH.slice(0,r).reduce((a,b)=>a+b+G,0),h=rowsH[r],lc=L[cd.x.l[0]];
+  c.fillStyle='#fff';c.strokeStyle=BR.rule;c.lineWidth=2;c.beginPath();c.roundRect(x0,y0,CW,h,14);c.fill();c.stroke();
+  c.fillStyle=lc.c;c.beginPath();c.roundRect(x0,y0+12,6,h-24,3);c.fill();
+  c.beginPath();c.arc(x0+30,y0+h/2,9,0,7);c.fill();
+  const ty=y0+h/2-(cd.nm.length*25+22)/2;c.fillStyle=BR.navy;c.font=NF;cd.nm.forEach((t,k)=>c.fillText(t,x0+54,ty+19+k*25));
+  c.fillStyle=BR.mute;c.font=SF;c.fillText(lc.name+'  ·  '+LV[cd.x.v],x0+54,ty+cd.nm.length*25+20);
+  const bx=x0+CW-26-90,by=y0+h/2-5;c.fillStyle='#ece8e2';c.beginPath();c.roundRect(bx,by,90,10,5);c.fill();c.fillStyle=lc.c;c.beginPath();c.roundRect(bx,by,Math.max(10,90*cd.v/max),10,5);c.fill()});
+ y+=gridH+24;
+ brandFooter(c,W,y);
+ return new Promise(ok=>cv.toBlob(ok,'image/png'));
+}
+async function mapCanvas(){
+ await brandFonts();
+ const root=document.documentElement,prev=root.style.colorScheme;root.style.colorScheme='light';
+ const src=document.getElementById('map'),cl=src.cloneNode(true),a=[src,...src.querySelectorAll('*')],b=[cl,...cl.querySelectorAll('*')];
+ const P=['fill','stroke','stroke-width','stroke-linecap','stroke-linejoin','stroke-dasharray','opacity','fill-opacity','stroke-opacity','font-family','font-size','font-weight','letter-spacing','text-anchor','dominant-baseline','paint-order','display','visibility'];
+ a.forEach((e,i)=>{const cs=getComputedStyle(e);b[i].setAttribute('style',P.map(p=>p+':'+cs.getPropertyValue(p)).join(';'))});
+ root.style.colorScheme=prev;
+ const vb=src.viewBox.baseVal,MW=2000,MH=Math.round(MW*vb.height/vb.width);
+ cl.setAttribute('width',MW);cl.setAttribute('height',MH);cl.setAttribute('xmlns','http://www.w3.org/2000/svg');
+ const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(cl)],{type:'image/svg+xml'}));
+ const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url});URL.revokeObjectURL(url);
+ const W=1600,H=1131,cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;const c=cv.getContext('2d');c.scale(2,2);
+ c.fillStyle=BR.paper;c.fillRect(0,0,W,H);
+ brandHeader(c,W,'Your focus on the map','The bigger the halo, the more your answers point to that stop.');
+ const top=210,avH=H-top-70,s=Math.min((W-112)/MW,avH/MH),dw=MW*s,dh=MH*s;
+ c.fillStyle='#fff';c.beginPath();c.roundRect((W-dw)/2-12,top-12,dw+24,dh+24,16);c.fill();
+ c.drawImage(img,(W-dw)/2,top,dw,dh);
+ c.fillStyle=BR.mute;c.font='400 14px '+BF;c.fillText('Tom Smyth – Transformational Change  ·  '+CC,56,H-28);
+ return cv;
+}
+function pdfFromJpegs(pages){
+ const enc=new TextEncoder(),parts=[],offs=[];let len=0;
+ const push=x=>{const u=typeof x==='string'?enc.encode(x):x;parts.push(u);len+=u.length};
+ const n=pages.length,obj=k=>{offs[k]=len;push(k+' 0 obj\n')};
+ push('%PDF-1.4\n%\xE2\xE3\n');
+ obj(1);push('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+ obj(2);push('<< /Type /Pages /Count '+n+' /Kids ['+pages.map((p,i)=>(3+i*3)+' 0 R').join(' ')+'] >>\nendobj\n');
+ pages.forEach((p,i)=>{const k=3+i*3,[pw,ph]=p.size,s=Math.min(pw/p.w,ph/p.h),dw=p.w*s,dh=p.h*s,cs=`0.980 0.973 0.961 rg 0 0 ${pw} ${ph} re f q ${dw.toFixed(2)} 0 0 ${dh.toFixed(2)} ${((pw-dw)/2).toFixed(2)} ${((ph-dh)/2).toFixed(2)} cm /Im Do Q`;
+  obj(k);push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im ${k+1} 0 R >> >> /Contents ${k+2} 0 R >>\nendobj\n`);
+  obj(k+1);push(`<< /Type /XObject /Subtype /Image /Width ${p.pw} /Height ${p.ph} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpg.length} >>\nstream\n`);push(p.jpg);push('\nendstream\nendobj\n');
+  obj(k+2);push(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream\nendobj\n`)});
+ const tot=3+n*3,x=len;push('xref\n0 '+tot+'\n0000000000 65535 f \n');for(let k=1;k<tot;k++)push(String(offs[k]).padStart(10,'0')+' 00000 n \n');
+ push(`trailer\n<< /Size ${tot} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`);
+ return new Blob(parts,{type:'application/pdf'});
+}
+async function jpegOf(cv,bg){const c2=document.createElement('canvas');c2.width=cv.width;c2.height=cv.height;const x=c2.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,c2.width,c2.height);x.drawImage(cv,0,0);const bl=await new Promise(ok=>c2.toBlob(ok,'image/jpeg',.85));return{jpg:new Uint8Array(await bl.arrayBuffer()),pw:c2.width,ph:c2.height}}
+async function resultsPdf(){
+ const pngB=await resultsPicture(),im=await createImageBitmap(pngB),c1=document.createElement('canvas');c1.width=im.width;c1.height=im.height;c1.getContext('2d').drawImage(im,0,0);
+ const p1=await jpegOf(c1,BR.paper),A4=[595.28,841.89];
+ const pages=[{...p1,w:p1.pw,h:p1.ph,size:A4}];
+ try{const mc=await mapCanvas(),p2=await jpegOf(mc,BR.paper);pages.push({...p2,w:p2.pw,h:p2.ph,size:[A4[1],A4[0]]})}catch(e){}
+ return pdfFromJpegs(pages);
+}
+async function savePdf(){
+ sendCopy('PDF');
+ say('Making your PDF…');
+ let b;try{b=await resultsPdf()}catch(e){say('Sorry, the PDF could not be made in this browser. Try Download picture.');return}
+ const f='manager-pathway-results-'+new Date().toLocaleDateString('en-CA')+'.pdf',file=new File([b],f,{type:'application/pdf'});
+ if(navigator.canShare&&navigator.canShare({files:[file]})&&matchMedia('(pointer:coarse)').matches){
+  try{await navigator.share({files:[file],title:'My manager pathway results'});st.saved=true;say('Done.');return}catch(e){if(e.name==='AbortError'){say('');return}}}
+ const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=f;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);st.saved=true;say('Saved '+f+'.');
+}
+const canShareFiles=f=>!!(navigator.canShare&&navigator.canShare({files:[f]}));
+let PIC=null,picT=0;function prepPic(){clearTimeout(picT);PIC=null;if(!Object.keys(st.sym).length)return;picT=setTimeout(()=>{const p=resultsPicture();PIC=p;p.then(b=>{if(PIC===p)PIC=b})},600)}
+function picName(){return 'manager-pathway-results-'+new Date().toLocaleDateString('en-CA')+'.png'}
+function mailFallback(b){if(b){const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=picName();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);st.saved=true;say('Your picture '+picName()+' has downloaded. Your email is opening: attach the picture to it before you send.')}setTimeout(()=>{location.href=mailHref()},b?700:0)}
+async function emailPdf(){
+ const em=document.getElementById('sy-email'),to=(em?.value||'').trim();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)){say('Add your email address in the box above, then tap Email my results again.');em?.focus();return}
+ say('Making your PDF…');
+ let b;try{b=await resultsPdf()}catch(e){say('Sorry, the PDF could not be made in this browser. Try Download picture.');return}
+ const pdf=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.readAsDataURL(b)});
+ say('Sending…');
+ sendCopy('Emailed PDF',{pdf,filename:'manager-pathway-results-'+new Date().toLocaleDateString('en-CA')+'.pdf'});
+ st.saved=true;setTimeout(()=>say('Sent. Your PDF is on its way to '+to+', with Tom copied in. It can take a minute, so check your junk folder if you don\'t see it.'),1500);
+}
+async function emailWithPicture(){
+ if(ENDPOINT){emailPdf();return}
+ sendCopy('Email');
+ let b=PIC instanceof Blob?PIC:null;
+ if(!b){say('Making your picture…');b=await (PIC||resultsPicture())}
+ if(!b){mailFallback(null);return}
+ const f=new File([b],picName(),{type:'image/png'});
+ if(!canShareFiles(f)){mailFallback(b);return}
+ try{await navigator.share({files:[f],title:'My manager pathway map results',text:resultsText()+'\n\n(Copy in Tom Smyth: '+CC+')'});st.saved=true;say('Done. If you chose Mail, add '+CC+' so Tom gets a copy.')}
+ catch(e){if(e.name==='AbortError')say('');else mailFallback(b)}
+}
+async function savePicture(){
+ sendCopy('Picture');
+ say('Making your picture…');
+ const b=await resultsPicture();if(!b){say('Sorry, the picture could not be made in this browser.');return}
+ const f='manager-pathway-results-'+new Date().toLocaleDateString('en-CA')+'.png',file=new File([b],f,{type:'image/png'});
+ if(navigator.canShare&&navigator.canShare({files:[file]})&&matchMedia('(pointer:coarse)').matches){
+  try{await navigator.share({files:[file],title:'My manager pathway results'});st.saved=true;say('Done. To send it to Tom, choose Mail and add '+CC+'.');return}catch(e){if(e.name==='AbortError'){say('');return}}}
+ const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=f;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);st.saved=true;say('Saved '+f+'. Attach it to an email to share it.');
+}
+function symCode(){return Object.entries(st.sym).map(([i,v])=>i+':'+v).join(',')}
+function sendCopy(action,extra){
+ if(!ENDPOINT)return;
+ const sc=st.focus||new Map(),rows=[...sc].filter(([id])=>id in byId).sort((a,b)=>b[1]-a[1]||byId[a[0]]-byId[b[0]]).slice(0,8);
+ const pick=q=>Object.entries(st.sym).filter(([i])=>SY[i].q===q).map(([i,v])=>SY[i].t+' ('+LVL[v]+')').join('; ');
+ const v=id=>(document.getElementById(id)?.value||'').trim().slice(0,200);
+ const link=location.origin+location.pathname+'#r='+encodeURIComponent(symCode());
+ const body=JSON.stringify({name:v('sy-name'),email:v('sy-email'),org:v('sy-org'),action,see:pick('see'),stop:pick('stop'),focus:rows.map(([id])=>S[byId[id]].n).join('; '),link,...(extra||{})});
+ try{fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body,keepalive:!extra}).catch(()=>{})}catch(e){}
+}
+function mailHref(){return 'mailto:?cc='+encodeURIComponent(CC)+'&subject='+encodeURIComponent('My manager pathway map results')+'&body='+encodeURIComponent(resultsText())}
+try{window.__pic=new File([new Uint8Array(8)],'x.png',{type:'image/png'})}catch(e){}
+const say=t=>{const m=document.getElementById('sy-msg');if(m)m.textContent=t};
+const CC='ts@tom-smyth.com';
+const ENDPOINT='https://script.google.com/macros/s/AKfycby3zBEQfwJWZcoRGSJfmSl_GAle5Ps_ZD6m04TYI4GOPh9YXrzn9MiOBzNpKM760lCB2A/exec'; // Tom's Google Apps Script web app URL; empty = no copy is sent
+let DL=null;
+DL={save:({filename,data})=>new Promise((ok,no)=>{try{const u=URL.createObjectURL(new Blob([data],{type:'text/plain'})),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500);ok()}catch(e){no(e)}})};
+const diag=document.getElementById('diag');
+addEventListener('beforeunload',e=>{if(Object.keys(st.sym).length&&!st.saved){e.preventDefault();e.returnValue=''}});
+diag.addEventListener('change',e=>{const t=e.target;if(t.type==='checkbox'){const i=+t.dataset.y;if(t.checked)st.sym[i]=+document.getElementById('sy-r-'+i).value;else delete st.sym[i];applySym()}});
+diag.addEventListener('input',e=>{const t=e.target;if(t.type==='range'&&(+t.dataset.y in st.sym)){st.sym[+t.dataset.y]=+t.value;applySym()}});
+diag.addEventListener('click',e=>{
+ const ml=e.target.closest('#sy-mail');if(ml){e.preventDefault();emailWithPicture();return}
+ const b=e.target.closest('button');if(!b)return;
+ const top=()=>document.getElementById('map').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+ if(b.dataset.st!==undefined){select(+b.dataset.st,1);top()}
+ else if(b.id==='sy-map')top();
+ else if(b.id==='sy-clear'){if(!st.saved&&!confirm('Clear all your answers? You haven\'t downloaded your results yet.'))return;st.sym={};applySym()}
+ else if(b.id==='sy-pic')savePicture();
+ else if(b.id==='sy-pdf')savePdf();
+ else if(b.id==='sy-copy'){navigator.clipboard.writeText(resultsText()).then(()=>say('Copied.'),()=>say('Copying was blocked here. Select the list above and copy it instead.'))}
+ else if(b.id==='sy-dl'&&DL){const f='manager-pathway-results-'+new Date().toLocaleDateString('en-CA')+'.txt';DL.save({filename:f,data:resultsText()}).then(()=>say('Saved '+f+'.'),()=>say('The download was cancelled or blocked.'))}
+});
+const hot=window.claude?.hot;
+try{hot?.snapshot?.(()=>({sym:st.sym}))}catch(e){}
+const boot=d=>{if(d&&d.sym&&typeof d.sym==='object'){for(const [k,v] of Object.entries(d.sym))if(SY[k]&&v>=1&&v<=5)st.sym[k]=+v;applySym()}};
+try{hot?.ready?hot.ready(boot):boot(hot?.data)}catch(e){}
+render();fromHash();
+{const m=location.hash.match(/^#r=([0-9:,%A-F]+)$/i);if(m){for(const pr of decodeURIComponent(m[1]).split(',')){const [k,v]=pr.split(':').map(Number);if(SY[k]&&v>=1&&v<=5)st.sym[k]=v}applySym();setTimeout(()=>document.getElementById('sy-out').scrollIntoView({block:'start'}),300)}}
+document.getElementById('stat-stops').textContent=S.filter(s=>!s.k).length;document.getElementById('stat-lines').textContent=lines.length;
+}
+{
+const nav=document.getElementById('nav'),menu=document.getElementById('menu');
+menu.addEventListener('click',()=>{const o=nav.classList.toggle('open');menu.setAttribute('aria-expanded',o)});
+nav.querySelectorAll('ul a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false')}));
+const links=[...nav.querySelectorAll('ul a')],secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+if('IntersectionObserver' in window){
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('cur',a.getAttribute('href')==='#'+e.target.id))}}),{rootMargin:'-45% 0px -50% 0px'});
+ secs.forEach(s=>s&&io.observe(s));
+ const rv=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rv.unobserve(e.target)}}),{threshold:.15});
+ document.querySelectorAll('.reveal').forEach(el=>rv.observe(el));
+}else document.querySelectorAll('.reveal').forEach(el=>el.classList.add('in'));
+document.getElementById('yr').textContent=new Date().getFullYear();
+}
+</script>
+</body>
+</html>

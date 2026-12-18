@@ -1,0 +1,56 @@
+:root,:root[data-theme]{color-scheme:light;--navy:#0A2143;--navy2:#0d2a52;--accent:#E86837;--teal:#53ABB9;--teal2:#79BEC9;--bg:#ffffff;--ink:#0A2143;--mute:#5b6478;--card:#F4F8F8;--rule:#dde5e8;--z1:#F4F8F8;--z2:#fff;--z3:#eaf1f2}
+body{font-family:'Bai Jamjuree',"Helvetica Neue",Arial,sans-serif;color:#333c4e}
+h1,h2,h3{font-family:'Bai Jamjuree',sans-serif;color:var(--navy)}
+.sec h2,.band h2{font-weight:400;letter-spacing:0;text-align:center;margin-inline:auto;max-width:none}
+.sec h2::after,.band h2::after{content:"";display:block;width:116px;height:3px;background:var(--accent);margin:16px auto 0}
+.sec .kicker{justify-content:center;color:var(--accent);letter-spacing:.08em;font-weight:600}
+.sec .kicker i{display:none}
+.sec .lede,.sec>.wrap>p{margin-inline:auto;text-align:center}
+.nav{background:#fff;color:var(--navy);backdrop-filter:none;box-shadow:0 1px 0 #e6eaee}
+.nav .stripe{display:none}
+.nav .wrap{min-height:92px}
+.brand{color:var(--navy);gap:14px}
+.brand svg{display:none}
+.brand::before{content:"";width:74px;height:62px;background:url(../img/logo.png) center/contain no-repeat;flex:none}
+.brand .bt{display:flex;flex-direction:column;line-height:1.05}
+.brand .bt b{font:600 24px 'Bai Jamjuree',sans-serif;letter-spacing:.04em;color:#111}
+.brand .bt small{font:500 12.5px 'Bai Jamjuree',sans-serif;letter-spacing:.06em;color:var(--accent);text-transform:uppercase;margin-top:4px}
+.nav ul a{color:var(--navy);text-transform:uppercase;font:500 13px 'Bai Jamjuree',sans-serif;letter-spacing:.02em;border-radius:0;padding:8px 10px}
+.nav ul a::after{content:"";display:inline-block;margin-left:6px;border:5px solid transparent;border-top-color:var(--accent);border-bottom:0;vertical-align:2px}
+.nav ul a:hover,.nav ul a.cur{background:transparent;color:var(--accent)}
+.nav .cta{border-radius:0;background:#fff;border:1.5px solid var(--navy);color:var(--navy);font:500 13px 'Bai Jamjuree',sans-serif;text-transform:uppercase;padding:8px 14px}
+.nav .menu{color:var(--navy);border-color:var(--navy)}
+.nav ul{background:#fff}
+.hero{background:var(--navy)}
+.hero h1{font-weight:600;text-transform:uppercase;letter-spacing:0;font-size:clamp(34px,4.6vw,60px);line-height:1.08}
+.hero h1 em{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--accent);font-style:normal}
+.hero .eyebrow{color:#fff;letter-spacing:.06em;font-weight:500}
+.hero .eyebrow::before{background:var(--accent)}
+.hero p{color:#e8edf3}
+.btn-p,.btn-g{border-radius:2px;font:600 15px 'Bai Jamjuree',sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.btn-p{background:var(--accent);color:#fff}
+.btn-g{border-color:#fff}
+.stats{background:var(--card);color:var(--navy);border-bottom:1px solid var(--rule)}
+.stats li{border-left-color:var(--accent)}
+.stats b{font-weight:500;color:var(--navy)}
+.stats span{color:var(--mute)}
+.alt{background:var(--card)}
+.quote blockquote{border-left-color:var(--teal2)}
+.quote blockquote p{font-weight:400}
+.quote::before{background:linear-gradient(90deg,#0A2143e6 0%,#0A2143a0 55%,#0A214366 100%)}
+.about{background:var(--card);color:#333c4e}
+.about h2{color:var(--navy)}
+.about p{color:#333c4e}
+.about .kicker{color:var(--accent)}
+.about .btn-p{color:#fff}
+.site-foot{background:var(--teal2);color:var(--navy);text-align:center}
+.site-foot .wrap{justify-content:center;flex-direction:column}
+.site-foot a{color:var(--navy)}
+.sy-act button{border-radius:2px;font-family:'Bai Jamjuree',sans-serif}
+.sy-act .btn{border-radius:2px;font-family:'Bai Jamjuree',sans-serif}
+.about h2,.about .kicker{text-align:left;justify-content:flex-start}
+.about h2::after{margin-left:0}
+.about .chiprow li{color:var(--navy);border-color:#c9d6da;background:#fff}
+.about .btn-g{border-color:var(--navy);color:var(--navy)}
+.about .roundel svg{display:none}
+.about .roundel{background:#fff url(../img/logo.png) center/62% no-repeat;border-radius:50%;aspect-ratio:1;max-width:340px;box-shadow:0 10px 30px #0a214314}
