@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#0d1320">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&family=Montserrat:wght@800;900&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#11141a);--ink:light-dark(#14171f,#eef0f4);--mute:light-dark(#5b6170,#a3a9b6);--z1:light-dark(#f3f4f6,#171b23);--z2:light-dark(#ffffff,#11141a);--z3:light-dark(#eceef2,#1c2029);--rule:light-dark(#d9dce2,#2c313c);--card:light-dark(#f6f7f9,#191d25)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -82,7 +82,7 @@ svg text{font-family:Overpass,sans-serif;fill:var(--ink)}
 .sy-act>:not(:first-child){background:transparent;color:var(--ink)}
 .sy-act .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);font:600 15px Overpass,sans-serif;text-decoration:none}
 .sy-act .btn:focus-visible{outline:3px solid #1a5fd0;outline-offset:2px}
-.sy-save{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:16px 0 0;padding:14px 16px;border-radius:12px;background:light-dark(#fff6d6,#2a2410);border:2px solid #e9a800;font-size:15px}.sy-save button{min-height:44px;padding:0 20px;border-radius:999px;border:0;background:#e9a800;color:#14171f;font:800 15px Overpass,sans-serif;cursor:pointer}.sy-save button:focus-visible{outline:3px solid #1a5fd0;outline-offset:2px}
+.sy-save{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:16px 0 0;padding:14px 16px;border-radius:12px;background:light-dark(#fff6d6,#2a2410);border:2px solid #e9a800;font-size:15px}.sy-save button{min-height:44px;padding:0 20px;border-radius:999px;border:0;background:#e9a800;color:#14171f;font:800 15px Overpass,sans-serif;cursor:pointer}.sy-dls{display:flex;flex-wrap:wrap;gap:8px}.sy-save #sy-pic{background:transparent;border:2px solid #14171f}.sy-save button:focus-visible{outline:3px solid #1a5fd0;outline-offset:2px}
 .sy-note{font-size:14px;color:var(--mute);margin:12px 0 0}
 #detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:20px;padding:22px;background:var(--card);border-radius:14px}
 #detail h3{font-size:28px;font-weight:900;line-height:1.1;margin:0 0 8px}
@@ -583,7 +583,7 @@ function applySym(){
  if(!n){out.hidden=true;return}
  const max=Math.max(...sc.values()),rows=[...sc].filter(([id])=>id in byId).sort((a,b)=>b[1]-a[1]||byId[a[0]]-byId[b[0]]);
  out.hidden=false;
- out.innerHTML=`<p class="sy-h"><b>Where to focus</b>, from ${n} ${n===1?'answer':'answers'}. Stops matched by more answers, or by stronger ones, come first.</p><ol class="sy-rank">${rows.map(([id,v])=>{const s=S[byId[id]];return `<li><button type="button" data-st="${byId[id]}"><i style="background:${L[s.l[0]].c}"></i><span class="nm"><b>${esc(s.n)}</b><small>${esc(L[s.l[0]].name)} · ${LV[s.v]}</small></span><span class="bar"><span style="width:${Math.round(v/max*100)}%;background:${L[s.l[0]].c}"></span></span></button></li>`}).join('')}</ol><p class="sy-save"><span style="flex:1 1 280px"><b>Your answers aren't stored anywhere.</b> Download your results before you leave this page, or you'll lose them.</span><button type="button" id="sy-pic">Download my results</button></p><div class="sy-act"><button type="button" id="sy-map">Show on the map</button><a class="btn" id="sy-mail" href="${esc(mailHref())}">Email my results</a><button type="button" id="sy-copy">Copy results</button><button type="button" id="sy-clear">Clear all</button></div><p class="sy-note">On a phone or tablet, Email my results sends the picture and the text together; on a computer it sends the text, and Download my results gives you the image to attach. Emailed results copy in Tom Smyth at <b>${CC}</b>. If your email app doesn't open, use Copy results and paste them into an email to that address. <span id="sy-msg" role="status"></span></p>`;
+ out.innerHTML=`<p class="sy-h"><b>Where to focus</b>, from ${n} ${n===1?'answer':'answers'}. Stops matched by more answers, or by stronger ones, come first.</p><ol class="sy-rank">${rows.map(([id,v])=>{const s=S[byId[id]];return `<li><button type="button" data-st="${byId[id]}"><i style="background:${L[s.l[0]].c}"></i><span class="nm"><b>${esc(s.n)}</b><small>${esc(L[s.l[0]].name)} · ${LV[s.v]}</small></span><span class="bar"><span style="width:${Math.round(v/max*100)}%;background:${L[s.l[0]].c}"></span></span></button></li>`}).join('')}</ol><p class="sy-save"><span style="flex:1 1 280px"><b>Your answers aren't stored anywhere.</b> Download your results before you leave this page, or you'll lose them.</span><span class="sy-dls"><button type="button" id="sy-pdf">Download PDF</button><button type="button" id="sy-pic">Download picture</button></span></p><div class="sy-act"><button type="button" id="sy-map">Show on the map</button><a class="btn" id="sy-mail" href="${esc(mailHref())}">Email my results</a><button type="button" id="sy-copy">Copy results</button><button type="button" id="sy-clear">Clear all</button></div><p class="sy-note">On a phone or tablet, Email my results sends the picture and the text together; on a computer it sends the text, and Download PDF or Download picture gives you a file to attach. Emailed results copy in Tom Smyth at <b>${CC}</b>. If your email app doesn't open, use Copy results and paste them into an email to that address. <span id="sy-msg" role="status"></span></p>`;
 }
 function resultsText(){
  const sc=st.focus||new Map(),d=new Date();
@@ -597,46 +597,114 @@ function resultsText(){
   'Where to focus, most needed first:',
   ...rows.map(([id,v],k)=>{const x=S[byId[id]];return `${k+1}. ${x.n} (${L[x.l[0]].name}, ${LV[x.v]})`})].join('\n');
 }
+const BR={navy:'#001D35',purple:'#7030A0',coral:'#FF5A36',paper:'#FAF8F5',ink:'#313231',mute:'#6b6a68',rule:'#E6E1DA'};
+const HF='Montserrat,Overpass,"Helvetica Neue",Arial,sans-serif',BF='"Open Sans",Overpass,"Helvetica Neue",Arial,sans-serif';
+let LOGO=null;async function brandLogo(){if(LOGO)return LOGO;try{const im=new Image();im.src='img/logo.png';await im.decode();LOGO=im}catch(e){}return LOGO}
+async function brandFonts(){await brandLogo();try{await Promise.all(['800 20px Montserrat','900 20px Montserrat','400 20px "Open Sans"','600 20px "Open Sans"','700 20px "Open Sans"'].map(f=>document.fonts.load(f)))}catch(e){}}
+function siteUrl(){return (location.host+location.pathname).replace(/index\.html$/,'').replace(/\/$/,'')}
+function brandHeader(c,W,title,sub){
+ c.fillStyle=BR.navy;c.fillRect(0,0,W,176);
+ c.fillStyle=BR.purple;c.fillRect(0,176,W*.72,8);c.fillStyle=BR.coral;c.fillRect(W*.72,176,W*.28,8);
+ c.textBaseline='alphabetic';let tx=56;
+ if(LOGO){const h=128,w=Math.round(h*LOGO.width/LOGO.height)+24;c.fillStyle='#fff';c.beginPath();c.roundRect(W-56-w,24,w,h,16);c.fill();c.drawImage(LOGO,W-56-w+12,36,w-24,h-24)}
+ c.fillStyle='#fff';c.font='900 22px '+HF;c.letterSpacing='4px';c.fillText('TOM SMYTH',tx,58);
+ c.fillStyle=BR.coral;c.font='800 12px '+HF;c.letterSpacing='3px';c.fillText('TRANSFORMATIONAL CHANGE',tx,80);c.letterSpacing='0px';
+ c.fillStyle='#fff';c.font='800 36px '+HF;c.fillText(title,56,134);
+ c.fillStyle='#b9c3cf';c.font='400 17px '+BF;c.fillText(sub,56,160);
+}
+function brandFooter(c,W,y){
+ c.fillStyle=BR.purple;c.beginPath();c.roundRect(56,y,W-112,128,18);c.fill();
+ c.fillStyle='#fff';c.font='800 24px '+HF;c.fillText('Ready to build these skills with your team?',88,y+46);
+ c.font='400 17px '+BF;c.fillStyle='#efe6f6';c.fillText('Tom Smyth runs leadership, management and team development workshops, on-site and virtually.',88,y+76);
+ c.font='700 17px '+BF;c.fillStyle='#fff';c.fillText(CC+'   ·   '+siteUrl(),88,y+104);
+ c.fillStyle=BR.mute;c.font='400 14px '+BF;c.fillText('Tom Smyth – Transformational Change  ·  Dublin',56,y+164);
+}
 async function resultsPicture(){
- try{await Promise.all(['400','600','800','900'].map(w=>document.fonts.load(w+' 20px Overpass')))}catch(e){}
+ await brandFonts();
  const sc=st.focus||new Map(),rows=[...sc].filter(([id])=>id in byId).sort((a,b)=>b[1]-a[1]||byId[a[0]]-byId[b[0]]),max=Math.max(1,...sc.values());
- const W=1200,P=56,G=16,CW=(W-2*P-G)/2,F='Overpass,"Helvetica Neue",Arial,sans-serif';
- const date=new Date().toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'});
+ const W=1200,P=56,G=16,CW=(W-2*P-G)/2;
+ const date=new Date().toLocaleDateString('en-IE',{day:'numeric',month:'long',year:'numeric'});
  const pick=q=>Object.entries(st.sym).filter(([i])=>SY[i].q===q).map(([i,v])=>[SY[i].t,LVL[v]]);
  const groups=[['What I would like to see more of',pick('see')],['What I would like to stop',pick('stop')]].filter(g=>g[1].length);
  const m=document.createElement('canvas').getContext('2d');
  const wrap=(t,font,w)=>{m.font=font;const out=[];let ln='';for(const wd of t.split(' ')){const tr=ln?ln+' '+wd:wd;if(m.measureText(tr).width>w&&ln){out.push(ln);ln=wd}else ln=tr}if(ln)out.push(ln);return out};
- const NF='800 21px '+F,SF='400 16px '+F,YF='400 18px '+F;
- const cards=rows.map(([id,v])=>{const x=S[byId[id]],nm=wrap(x.n,NF,CW-56-110);return{x,v,nm,h:Math.max(84,40+nm.length*26+12)}});
+ const NF='800 19px '+HF,SF='400 15px '+BF,YF='400 17px '+BF;
+ const cards=rows.map(([id,v])=>{const x=S[byId[id]],nm=wrap(x.n,NF,CW-56-112);return{x,v,nm,h:Math.max(84,40+nm.length*25+12)}});
  const rowsH=[];for(let i=0;i<cards.length;i+=2)rowsH.push(Math.max(cards[i].h,cards[i+1]?.h||0));
  const sym=groups.map(([h,it])=>[h,it.map(([t,l])=>wrap(t+'  ('+l+')',YF,W-2*P-28))]);
- const symH=sym.reduce((a,[,it])=>a+40+it.reduce((b,l)=>b+l.length*27+6,0)+14,0);
- const H=10+150+30+symH+50+rowsH.reduce((a,b)=>a+b+G,0)+20+90;
+ const symH=sym.reduce((a,[,it])=>a+40+it.reduce((b,l)=>b+l.length*26+6,0)+14,0);
+ const gridH=rowsH.reduce((a,b)=>a+b+G,0);
+ const H=184+36+symH+50+gridH+24+128+190;
  const cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;const c=cv.getContext('2d');c.scale(2,2);
- c.fillStyle='#ffffff';c.fillRect(0,0,W,H);
- lines.forEach((l,i)=>{c.fillStyle=l.c;c.fillRect(i*W/lines.length,0,W/lines.length+1,10)});
- c.fillStyle='#14171f';c.fillRect(0,10,W,150);
- c.lineWidth=7;c.strokeStyle='#e9a800';c.beginPath();c.arc(P+22,85,16,0,7);c.stroke();c.fillStyle='#1a5fd0';c.beginPath();c.roundRect(P+2,80,40,10,5);c.fill();
- c.fillStyle='#fff';c.font='900 34px '+F;c.textBaseline='alphabetic';c.fillText('Where to focus',P+62,80);
- c.font='600 18px '+F;c.fillStyle='#c9ced8';c.fillText('Manager Pathway  ·  '+date+'  ·  from '+Object.keys(st.sym).length+' answers',P+62,112);
- let y=10+150+30;
- c.textBaseline='alphabetic';
- for(const [h,it] of sym){c.fillStyle='#14171f';c.font='800 20px '+F;c.fillText(h,P,y+24);y+=40;
-  for(const ls of it){c.fillStyle='#e9a800';c.beginPath();c.arc(P+7,y+14,5,0,7);c.fill();c.fillStyle='#14171f';c.font=YF;ls.forEach((t,k)=>c.fillText(t,P+24,y+20+k*27));y+=ls.length*27+6}
+ c.fillStyle=BR.paper;c.fillRect(0,0,W,H);
+ brandHeader(c,W,'Where to focus',`Your manager pathway results  ·  ${date}  ·  from ${Object.keys(st.sym).length} answers`);
+ let y=184+36;
+ for(const [h,it] of sym){c.fillStyle=BR.navy;c.font='800 19px '+HF;c.fillText(h,P,y+24);y+=40;
+  for(const ls of it){c.fillStyle=BR.coral;c.beginPath();c.arc(P+7,y+13,5,0,7);c.fill();c.fillStyle=BR.ink;c.font=YF;ls.forEach((t,k)=>c.fillText(t,P+24,y+19+k*26));y+=ls.length*26+6}
   y+=14}
- c.fillStyle='#14171f';c.font='800 20px '+F;c.fillText('Most needed first',P,y+24);c.font='400 16px '+F;c.fillStyle='#5b6170';
- c.fillText('Stops matched by more answers, or by stronger ones, come first.',P+200,y+24);y+=50;
+ c.fillStyle=BR.navy;c.font='800 19px '+HF;c.fillText('Most needed first',P,y+24);const hw=c.measureText('Most needed first').width;
+ c.font='400 15px '+BF;c.fillStyle=BR.mute;c.fillText('Stops matched by more answers, or by stronger ones, come first.',P+hw+20,y+24);y+=50;
  cards.forEach((cd,i)=>{const col=i%2,r=i>>1,x0=P+col*(CW+G),y0=y+rowsH.slice(0,r).reduce((a,b)=>a+b+G,0),h=rowsH[r],lc=L[cd.x.l[0]];
-  c.fillStyle='#f6f7f9';c.strokeStyle='#d9dce2';c.lineWidth=2;c.beginPath();c.roundRect(x0,y0,CW,h,14);c.fill();c.stroke();
-  c.fillStyle=lc.c;c.beginPath();c.arc(x0+28,y0+h/2,9,0,7);c.fill();
-  const ty=y0+h/2-(cd.nm.length*26+22)/2;c.fillStyle='#14171f';c.font=NF;cd.nm.forEach((t,k)=>c.fillText(t,x0+52,ty+20+k*26));
-  c.fillStyle='#5b6170';c.font=SF;c.fillText(lc.name+'  ·  '+LV[cd.x.v],x0+52,ty+cd.nm.length*26+20);
-  const bx=x0+CW-26-90,by=y0+h/2-5;c.fillStyle='#e3e5ea';c.beginPath();c.roundRect(bx,by,90,10,5);c.fill();c.fillStyle=lc.c;c.beginPath();c.roundRect(bx,by,Math.max(10,90*cd.v/max),10,5);c.fill()});
- y+=rowsH.reduce((a,b)=>a+b+G,0)+20;
- c.fillStyle='#d9dce2';c.fillRect(P,y,W-2*P,2);
- c.fillStyle='#14171f';c.font='800 18px '+F;c.fillText('Tom Smyth  ·  leadership and personal development workshops',P,y+40);
- c.fillStyle='#5b6170';c.font='400 16px '+F;c.fillText(location.host+location.pathname.replace(/index\.html$/,'')+'  ·  '+CC,P,y+66);
+  c.fillStyle='#fff';c.strokeStyle=BR.rule;c.lineWidth=2;c.beginPath();c.roundRect(x0,y0,CW,h,14);c.fill();c.stroke();
+  c.fillStyle=lc.c;c.beginPath();c.roundRect(x0,y0+12,6,h-24,3);c.fill();
+  c.beginPath();c.arc(x0+30,y0+h/2,9,0,7);c.fill();
+  const ty=y0+h/2-(cd.nm.length*25+22)/2;c.fillStyle=BR.navy;c.font=NF;cd.nm.forEach((t,k)=>c.fillText(t,x0+54,ty+19+k*25));
+  c.fillStyle=BR.mute;c.font=SF;c.fillText(lc.name+'  ·  '+LV[cd.x.v],x0+54,ty+cd.nm.length*25+20);
+  const bx=x0+CW-26-90,by=y0+h/2-5;c.fillStyle='#ece8e2';c.beginPath();c.roundRect(bx,by,90,10,5);c.fill();c.fillStyle=lc.c;c.beginPath();c.roundRect(bx,by,Math.max(10,90*cd.v/max),10,5);c.fill()});
+ y+=gridH+24;
+ brandFooter(c,W,y);
  return new Promise(ok=>cv.toBlob(ok,'image/png'));
+}
+async function mapCanvas(){
+ await brandFonts();
+ const root=document.documentElement,prev=root.style.colorScheme;root.style.colorScheme='light';
+ const src=document.getElementById('map'),cl=src.cloneNode(true),a=[src,...src.querySelectorAll('*')],b=[cl,...cl.querySelectorAll('*')];
+ const P=['fill','stroke','stroke-width','stroke-linecap','stroke-linejoin','stroke-dasharray','opacity','fill-opacity','stroke-opacity','font-family','font-size','font-weight','letter-spacing','text-anchor','dominant-baseline','paint-order','display','visibility'];
+ a.forEach((e,i)=>{const cs=getComputedStyle(e);b[i].setAttribute('style',P.map(p=>p+':'+cs.getPropertyValue(p)).join(';'))});
+ root.style.colorScheme=prev;
+ const vb=src.viewBox.baseVal,MW=2000,MH=Math.round(MW*vb.height/vb.width);
+ cl.setAttribute('width',MW);cl.setAttribute('height',MH);cl.setAttribute('xmlns','http://www.w3.org/2000/svg');
+ const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(cl)],{type:'image/svg+xml'}));
+ const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url});URL.revokeObjectURL(url);
+ const W=1600,H=1131,cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;const c=cv.getContext('2d');c.scale(2,2);
+ c.fillStyle=BR.paper;c.fillRect(0,0,W,H);
+ brandHeader(c,W,'Your focus on the map','The bigger the halo, the more your answers point to that stop.');
+ const top=210,avH=H-top-70,s=Math.min((W-112)/MW,avH/MH),dw=MW*s,dh=MH*s;
+ c.fillStyle='#fff';c.beginPath();c.roundRect((W-dw)/2-12,top-12,dw+24,dh+24,16);c.fill();
+ c.drawImage(img,(W-dw)/2,top,dw,dh);
+ c.fillStyle=BR.mute;c.font='400 14px '+BF;c.fillText('Tom Smyth – Transformational Change  ·  '+CC+'  ·  '+siteUrl(),56,H-28);
+ return cv;
+}
+function pdfFromJpegs(pages){
+ const enc=new TextEncoder(),parts=[],offs=[];let len=0;
+ const push=x=>{const u=typeof x==='string'?enc.encode(x):x;parts.push(u);len+=u.length};
+ const n=pages.length,obj=k=>{offs[k]=len;push(k+' 0 obj\n')};
+ push('%PDF-1.4\n%\xE2\xE3\n');
+ obj(1);push('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+ obj(2);push('<< /Type /Pages /Count '+n+' /Kids ['+pages.map((p,i)=>(3+i*3)+' 0 R').join(' ')+'] >>\nendobj\n');
+ pages.forEach((p,i)=>{const k=3+i*3,[pw,ph]=p.size,s=Math.min(pw/p.w,ph/p.h),dw=p.w*s,dh=p.h*s,cs=`0.980 0.973 0.961 rg 0 0 ${pw} ${ph} re f q ${dw.toFixed(2)} 0 0 ${dh.toFixed(2)} ${((pw-dw)/2).toFixed(2)} ${((ph-dh)/2).toFixed(2)} cm /Im Do Q`;
+  obj(k);push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im ${k+1} 0 R >> >> /Contents ${k+2} 0 R >>\nendobj\n`);
+  obj(k+1);push(`<< /Type /XObject /Subtype /Image /Width ${p.pw} /Height ${p.ph} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpg.length} >>\nstream\n`);push(p.jpg);push('\nendstream\nendobj\n');
+  obj(k+2);push(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream\nendobj\n`)});
+ const tot=3+n*3,x=len;push('xref\n0 '+tot+'\n0000000000 65535 f \n');for(let k=1;k<tot;k++)push(String(offs[k]).padStart(10,'0')+' 00000 n \n');
+ push(`trailer\n<< /Size ${tot} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`);
+ return new Blob(parts,{type:'application/pdf'});
+}
+async function jpegOf(cv,bg){const c2=document.createElement('canvas');c2.width=cv.width;c2.height=cv.height;const x=c2.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,c2.width,c2.height);x.drawImage(cv,0,0);const bl=await new Promise(ok=>c2.toBlob(ok,'image/jpeg',.92));return{jpg:new Uint8Array(await bl.arrayBuffer()),pw:c2.width,ph:c2.height}}
+async function resultsPdf(){
+ const pngB=await resultsPicture(),im=await createImageBitmap(pngB),c1=document.createElement('canvas');c1.width=im.width;c1.height=im.height;c1.getContext('2d').drawImage(im,0,0);
+ const p1=await jpegOf(c1,BR.paper),A4=[595.28,841.89];
+ const pages=[{...p1,w:p1.pw,h:p1.ph,size:A4}];
+ try{const mc=await mapCanvas(),p2=await jpegOf(mc,BR.paper);pages.push({...p2,w:p2.pw,h:p2.ph,size:[A4[1],A4[0]]})}catch(e){}
+ return pdfFromJpegs(pages);
+}
+async function savePdf(){
+ say('Making your PDF…');
+ let b;try{b=await resultsPdf()}catch(e){say('Sorry, the PDF could not be made in this browser. Try Download picture.');return}
+ const f='manager-pathway-results-'+new Date().toLocaleDateString('en-CA')+'.pdf',file=new File([b],f,{type:'application/pdf'});
+ if(navigator.canShare&&navigator.canShare({files:[file]})&&matchMedia('(pointer:coarse)').matches){
+  try{await navigator.share({files:[file],title:'My manager pathway results'});st.saved=true;say('Done.');return}catch(e){if(e.name==='AbortError'){say('');return}}}
+ const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=f;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);st.saved=true;say('Saved '+f+'.');
 }
 const canShareFiles=f=>!!(navigator.canShare&&navigator.canShare({files:[f]})&&matchMedia('(pointer:coarse)').matches);
 async function emailWithPicture(){
@@ -671,6 +739,7 @@ diag.addEventListener('click',e=>{
  else if(b.id==='sy-map')top();
  else if(b.id==='sy-clear'){if(!st.saved&&!confirm('Clear all your answers? You haven\'t downloaded your results yet.'))return;st.sym={};applySym()}
  else if(b.id==='sy-pic')savePicture();
+ else if(b.id==='sy-pdf')savePdf();
  else if(b.id==='sy-copy'){navigator.clipboard.writeText(resultsText()).then(()=>say('Copied.'),()=>say('Copying was blocked here. Select the list above and copy it instead.'))}
  else if(b.id==='sy-dl'&&DL){const f='manager-pathway-results-'+new Date().toLocaleDateString('en-CA')+'.txt';DL.save({filename:f,data:resultsText()}).then(()=>say('Saved '+f+'.'),()=>say('The download was cancelled or blocked.'))}
 });
