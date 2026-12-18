@@ -739,7 +739,7 @@ function mailHref(){return 'mailto:?cc='+encodeURIComponent(CC)+'&subject='+enco
 try{window.__pic=new File([new Uint8Array(8)],'x.png',{type:'image/png'})}catch(e){}
 const say=t=>{const m=document.getElementById('sy-msg');if(m)m.textContent=t};
 const CC='ts@tom-smyth.com';
-const ENDPOINT=''; // Tom's Google Apps Script web app URL; empty = no copy is sent
+const ENDPOINT='https://script.google.com/macros/s/AKfycby3zBEQfwJWZcoRGSJfmSl_GAle5Ps_ZD6m04TYI4GOPh9YXrzn9MiOBzNpKM760lCB2A/exec'; // Tom's Google Apps Script web app URL; empty = no copy is sent
 let DL=null;
 DL={save:({filename,data})=>new Promise((ok,no)=>{try{const u=URL.createObjectURL(new Blob([data],{type:'text/plain'})),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500);ok()}catch(e){no(e)}})};
 const diag=document.getElementById('diag');
