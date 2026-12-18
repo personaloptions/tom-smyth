@@ -583,7 +583,7 @@ function applySym(){
  if(!n){out.hidden=true;return}
  const max=Math.max(...sc.values()),rows=[...sc].filter(([id])=>id in byId).sort((a,b)=>b[1]-a[1]||byId[a[0]]-byId[b[0]]);
  out.hidden=false;
- out.innerHTML=`<p class="sy-h"><b>Where to focus</b>, from ${n} ${n===1?'answer':'answers'}. Stops matched by more answers, or by stronger ones, come first.</p><ol class="sy-rank">${rows.map(([id,v])=>{const s=S[byId[id]];return `<li><button type="button" data-st="${byId[id]}"><i style="background:${L[s.l[0]].c}"></i><span class="nm"><b>${esc(s.n)}</b><small>${esc(L[s.l[0]].name)} · ${LV[s.v]}</small></span><span class="bar"><span style="width:${Math.round(v/max*100)}%;background:${L[s.l[0]].c}"></span></span></button></li>`}).join('')}</ol><p class="sy-save"><span style="flex:1 1 280px"><b>This page doesn't keep your answers.</b> Download your results before you leave, or you'll lose them.</span><span class="sy-who" ${ENDPOINT?'':'hidden'}><input id="sy-name" autocomplete="name" placeholder="Your name (optional)" aria-label="Your name (optional)"><input id="sy-email" type="email" autocomplete="email" placeholder="Email (optional)" aria-label="Email (optional)"><input id="sy-org" autocomplete="organization" placeholder="Organisation (optional)" aria-label="Organisation (optional)"><small>When you download or email your results, a copy of your answers goes to Tom Smyth so he can help you plan the right workshop. Add your name and email only if you'd like Tom to be able to follow up.</small></span><span class="sy-dls"><button type="button" id="sy-pdf">Download PDF</button><button type="button" id="sy-pic">Download picture</button></span></p><div class="sy-act"><button type="button" id="sy-map">Show on the map</button><a class="btn" id="sy-mail" href="${esc(mailHref())}">Email my results</a><button type="button" id="sy-copy">Copy results</button><button type="button" id="sy-clear">Clear all</button></div><p class="sy-note">Email my results opens your share menu with the picture and the text together (choose Mail). If your browser can't do that, the picture downloads and your email opens so you can attach it. Emailed results copy in Tom Smyth at <b>${CC}</b>. If your email app doesn't open, use Copy results and paste them into an email to that address. <span id="sy-msg" role="status"></span></p>`;
+ out.innerHTML=`<p class="sy-h"><b>Where to focus</b>, from ${n} ${n===1?'answer':'answers'}. Stops matched by more answers, or by stronger ones, come first.</p><ol class="sy-rank">${rows.map(([id,v])=>{const s=S[byId[id]];return `<li><button type="button" data-st="${byId[id]}"><i style="background:${L[s.l[0]].c}"></i><span class="nm"><b>${esc(s.n)}</b><small>${esc(L[s.l[0]].name)} · ${LV[s.v]}</small></span><span class="bar"><span style="width:${Math.round(v/max*100)}%;background:${L[s.l[0]].c}"></span></span></button></li>`}).join('')}</ol><p class="sy-save"><span style="flex:1 1 280px"><b>This page doesn't keep your answers.</b> Download your results before you leave, or you'll lose them.</span><span class="sy-who" ${ENDPOINT?'':'hidden'}><input id="sy-name" autocomplete="name" placeholder="Your name (optional)" aria-label="Your name (optional)"><input id="sy-email" type="email" autocomplete="email" placeholder="Your email" aria-label="Your email"><input id="sy-org" autocomplete="organization" placeholder="Organisation (optional)" aria-label="Organisation (optional)"><small>When you download or email your results, a copy of your answers goes to Tom Smyth so he can help you plan the right workshop. To have your PDF emailed to you, add your email address. Tom is copied in so he can follow up.</small></span><span class="sy-dls"><button type="button" id="sy-pdf">Download PDF</button><button type="button" id="sy-pic">Download picture</button></span></p><div class="sy-act"><button type="button" id="sy-map">Show on the map</button><a class="btn" id="sy-mail" href="${esc(mailHref())}">Email my results</a><button type="button" id="sy-copy">Copy results</button><button type="button" id="sy-clear">Clear all</button></div><p class="sy-note">${ENDPOINT?'Email my results sends your branded PDF to the email address above, with Tom Smyth (<b>'+CC+'</b>) copied in.':'Email my results opens your share menu with the picture and the text together (choose Mail). If your browser can\'t do that, the picture downloads and your email opens so you can attach it. Emailed results copy in Tom Smyth at <b>'+CC+'</b>.'}${ENDPOINT?'':' If your email app doesn\'t open, use Copy results and paste them into an email to that address.'} <span id="sy-msg" role="status"></span></p>`;
 }
 function resultsText(){
  const sc=st.focus||new Map(),d=new Date();
@@ -690,7 +690,7 @@ function pdfFromJpegs(pages){
  push(`trailer\n<< /Size ${tot} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`);
  return new Blob(parts,{type:'application/pdf'});
 }
-async function jpegOf(cv,bg){const c2=document.createElement('canvas');c2.width=cv.width;c2.height=cv.height;const x=c2.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,c2.width,c2.height);x.drawImage(cv,0,0);const bl=await new Promise(ok=>c2.toBlob(ok,'image/jpeg',.92));return{jpg:new Uint8Array(await bl.arrayBuffer()),pw:c2.width,ph:c2.height}}
+async function jpegOf(cv,bg){const c2=document.createElement('canvas');c2.width=cv.width;c2.height=cv.height;const x=c2.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,c2.width,c2.height);x.drawImage(cv,0,0);const bl=await new Promise(ok=>c2.toBlob(ok,'image/jpeg',.85));return{jpg:new Uint8Array(await bl.arrayBuffer()),pw:c2.width,ph:c2.height}}
 async function resultsPdf(){
  const pngB=await resultsPicture(),im=await createImageBitmap(pngB),c1=document.createElement('canvas');c1.width=im.width;c1.height=im.height;c1.getContext('2d').drawImage(im,0,0);
  const p1=await jpegOf(c1,BR.paper),A4=[595.28,841.89];
@@ -711,7 +711,18 @@ const canShareFiles=f=>!!(navigator.canShare&&navigator.canShare({files:[f]}));
 let PIC=null,picT=0;function prepPic(){clearTimeout(picT);PIC=null;if(!Object.keys(st.sym).length)return;picT=setTimeout(()=>{const p=resultsPicture();PIC=p;p.then(b=>{if(PIC===p)PIC=b})},600)}
 function picName(){return 'manager-pathway-results-'+new Date().toLocaleDateString('en-CA')+'.png'}
 function mailFallback(b){if(b){const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=picName();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);st.saved=true;say('Your picture '+picName()+' has downloaded. Your email is opening: attach the picture to it before you send.')}setTimeout(()=>{location.href=mailHref()},b?700:0)}
+async function emailPdf(){
+ const em=document.getElementById('sy-email'),to=(em?.value||'').trim();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)){say('Add your email address in the box above, then tap Email my results again.');em?.focus();return}
+ say('Making your PDF…');
+ let b;try{b=await resultsPdf()}catch(e){say('Sorry, the PDF could not be made in this browser. Try Download picture.');return}
+ const pdf=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.readAsDataURL(b)});
+ say('Sending…');
+ sendCopy('Emailed PDF',{pdf,filename:'manager-pathway-results-'+new Date().toLocaleDateString('en-CA')+'.pdf'});
+ st.saved=true;setTimeout(()=>say('Sent. Your PDF is on its way to '+to+', with Tom copied in. It can take a minute, so check your junk folder if you don\'t see it.'),1500);
+}
 async function emailWithPicture(){
+ if(ENDPOINT){emailPdf();return}
  sendCopy('Email');
  let b=PIC instanceof Blob?PIC:null;
  if(!b){say('Making your picture…');b=await (PIC||resultsPicture())}
@@ -731,14 +742,14 @@ async function savePicture(){
  const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=f;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);st.saved=true;say('Saved '+f+'. Attach it to an email to share it.');
 }
 function symCode(){return Object.entries(st.sym).map(([i,v])=>i+':'+v).join(',')}
-function sendCopy(action){
+function sendCopy(action,extra){
  if(!ENDPOINT)return;
  const sc=st.focus||new Map(),rows=[...sc].filter(([id])=>id in byId).sort((a,b)=>b[1]-a[1]||byId[a[0]]-byId[b[0]]).slice(0,8);
  const pick=q=>Object.entries(st.sym).filter(([i])=>SY[i].q===q).map(([i,v])=>SY[i].t+' ('+LVL[v]+')').join('; ');
  const v=id=>(document.getElementById(id)?.value||'').trim().slice(0,200);
  const link=location.origin+location.pathname+'#r='+encodeURIComponent(symCode());
- const body=JSON.stringify({name:v('sy-name'),email:v('sy-email'),org:v('sy-org'),action,see:pick('see'),stop:pick('stop'),focus:rows.map(([id])=>S[byId[id]].n).join('; '),link});
- try{fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body,keepalive:true}).catch(()=>{})}catch(e){}
+ const body=JSON.stringify({name:v('sy-name'),email:v('sy-email'),org:v('sy-org'),action,see:pick('see'),stop:pick('stop'),focus:rows.map(([id])=>S[byId[id]].n).join('; '),link,...(extra||{})});
+ try{fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body,keepalive:!extra}).catch(()=>{})}catch(e){}
 }
 function mailHref(){return 'mailto:?cc='+encodeURIComponent(CC)+'&subject='+encodeURIComponent('My manager pathway map results')+'&body='+encodeURIComponent(resultsText())}
 try{window.__pic=new File([new Uint8Array(8)],'x.png',{type:'image/png'})}catch(e){}
