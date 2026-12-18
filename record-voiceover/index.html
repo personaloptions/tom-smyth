@@ -71,6 +71,7 @@ button:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
     </div>
     <div id="msg" role="status"></div>
   </div>
+  <p style="font-size:12px;margin-top:18px">Recorder version 3</p>
 </main>
 <script>
 {
@@ -107,7 +108,7 @@ function draw(){
 draw();
 function ctx(){if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx}
 async function mic(){
- if(stream)return stream;
+ if(stream)return stream;session('play-and-record');
  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true,channelCount:1}});
  return stream;
 }
@@ -115,19 +116,21 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function segEnd(i){return i+1<LINES.length?LINES[i+1].t-0.35:TOTAL}
 async function playScene(i,withVoice){document.querySelector('.stage').scrollIntoView({behavior:'smooth',block:'start'});
  const l=LINES[i];vid.muted=true;vid.currentTime=Math.max(0,l.t-0.35);await vid.play().catch(()=>{});
- if(withVoice&&takes[i]){await sleep(350);playBuf(takes[i].buf)}
+ if(withVoice&&takes[i]){await sleep(350);const a=new Audio(takes[i].url);a.volume=1;a.play()}
  const end=segEnd(i);
  await new Promise(r=>{const f=()=>{if(vid.currentTime>=end||vid.paused){vid.pause();vid.removeEventListener('timeupdate',f);r()}};vid.addEventListener('timeupdate',f)});
 }
 function normalize(buf){let pk=0;for(let c=0;c<buf.numberOfChannels;c++){const d=buf.getChannelData(c);for(let k=0;k<d.length;k++){const a=Math.abs(d[k]);if(a>pk)pk=a}}if(pk<1e-4)return buf;const g=Math.min(30,0.89/pk);for(let c=0;c<buf.numberOfChannels;c++){const d=buf.getChannelData(c);for(let k=0;k<d.length;k++)d[k]*=g}return buf}
-function releaseMic(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+function session(t){try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}}
+function releaseMic(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}session('playback');if(actx){try{actx.close()}catch(e){}actx=null}}
+function wavOf(buf){const sr=buf.sampleRate,d=buf.getChannelData(0),n=d.length,ab=new ArrayBuffer(44+n*2),v=new DataView(ab);const w=(o,x)=>{for(let k=0;k<x.length;k++)v.setUint8(o+k,x.charCodeAt(k))};w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);for(let k=0;k<n;k++){const x=Math.max(-1,Math.min(1,d[k]));v.setInt16(44+k*2,x<0?x*0x8000:x*0x7fff,true)}return new Blob([ab],{type:'audio/wav'})}
 function playBuf(buf,when){const c=ctx(),s=c.createBufferSource();s.buffer=buf;const g=c.createGain();g.gain.value=1;s.connect(g).connect(c.destination);s.start(when||0);return s}
 function pickType(){for(const t of ['audio/mp4','audio/webm;codecs=opus','audio/webm'])if(window.MediaRecorder&&MediaRecorder.isTypeSupported(t))return t;return ''}
 async function record(i){
  if(busy)return;busy=true;setButtons(false);
  const li=ol.querySelector(`li[data-i="${i}"]`);li.classList.add('active');document.querySelector('.stage').scrollIntoView({behavior:'smooth',block:'start'});
  try{
-  const s=await mic();ctx();
+  const s=await mic();
   const l=LINES[i];
   vid.muted=true;vid.currentTime=Math.max(0,l.t-0.35-3);
   ptxt.textContent=l.s;
@@ -143,10 +146,10 @@ async function record(i){
   while(!stopNow&&(performance.now()-t0)/1000<dur){prog.style.width=Math.min(100,(performance.now()-t0)/10/dur)+'%';await sleep(50)}
   rec.stop();await stopped;vid.pause();prompt.classList.remove('rec');prog.style.width='0';
   const blob=new Blob(chunks,{type:rec.mimeType||type||'audio/mp4'});
-  releaseMic();
-  const buf=normalize(await ctx().decodeAudioData(await blob.arrayBuffer()));
+  const raw=await blob.arrayBuffer();releaseMic();
+  const buf=normalize(await ctx().decodeAudioData(raw));
   if(takes[i])URL.revokeObjectURL(takes[i].url);
-  takes[i]={blob,url:URL.createObjectURL(blob),buf};
+  takes[i]={blob,url:URL.createObjectURL(wavOf(buf)),buf};
   ptxt.textContent='Got it. Listen back, or retake if you want another go.';
  }catch(e){releaseMic();ptxt.textContent='The microphone could not start. Check that this page is allowed to use it, then try again.';console.warn(e)}
  busy=false;draw();setButtons(true);
