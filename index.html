@@ -582,7 +582,7 @@ function applySym(){
  if(!n){out.hidden=true;return}
  const max=Math.max(...sc.values()),rows=[...sc].filter(([id])=>id in byId).sort((a,b)=>b[1]-a[1]||byId[a[0]]-byId[b[0]]);
  out.hidden=false;
- out.innerHTML=`<p class="sy-h"><b>Where to focus</b>, from ${n} ${n===1?'answer':'answers'}. Stops matched by more answers, or by stronger ones, come first.</p><ol class="sy-rank">${rows.map(([id,v])=>{const s=S[byId[id]];return `<li><button type="button" data-st="${byId[id]}"><i style="background:${L[s.l[0]].c}"></i><span class="nm"><b>${esc(s.n)}</b><small>${esc(L[s.l[0]].name)} · ${LV[s.v]}</small></span><span class="bar"><span style="width:${Math.round(v/max*100)}%;background:${L[s.l[0]].c}"></span></span></button></li>`}).join('')}</ol><div class="sy-act"><button type="button" id="sy-map">Show on the map</button><button type="button" id="sy-pic">Save as picture</button><a class="btn" id="sy-mail" href="${esc(mailHref())}">Email my results</a><button type="button" id="sy-copy">Copy results</button><button type="button" id="sy-clear">Clear all</button></div><p class="sy-note">Save as picture makes an image of these results you can keep or attach to an email. Emailed results copy in Tom Smyth at <b>${CC}</b>. If your email app doesn't open, use Copy results and paste them into an email to that address. <span id="sy-msg" role="status"></span></p>`;
+ out.innerHTML=`<p class="sy-h"><b>Where to focus</b>, from ${n} ${n===1?'answer':'answers'}. Stops matched by more answers, or by stronger ones, come first.</p><ol class="sy-rank">${rows.map(([id,v])=>{const s=S[byId[id]];return `<li><button type="button" data-st="${byId[id]}"><i style="background:${L[s.l[0]].c}"></i><span class="nm"><b>${esc(s.n)}</b><small>${esc(L[s.l[0]].name)} · ${LV[s.v]}</small></span><span class="bar"><span style="width:${Math.round(v/max*100)}%;background:${L[s.l[0]].c}"></span></span></button></li>`}).join('')}</ol><div class="sy-act"><button type="button" id="sy-map">Show on the map</button><button type="button" id="sy-pic">Save as picture</button><a class="btn" id="sy-mail" href="${esc(mailHref())}">Email my results</a><button type="button" id="sy-copy">Copy results</button><button type="button" id="sy-clear">Clear all</button></div><p class="sy-note">On a phone or tablet, Email my results sends the picture and the text together; on a computer it sends the text, and Save as picture gives you the image to attach. Emailed results copy in Tom Smyth at <b>${CC}</b>. If your email app doesn't open, use Copy results and paste them into an email to that address. <span id="sy-msg" role="status"></span></p>`;
 }
 function resultsText(){
  const sc=st.focus||new Map(),d=new Date();
@@ -637,6 +637,14 @@ async function resultsPicture(){
  c.fillStyle='#5b6170';c.font='400 16px '+F;c.fillText(location.host+location.pathname.replace(/index\.html$/,'')+'  ·  '+CC,P,y+66);
  return new Promise(ok=>cv.toBlob(ok,'image/png'));
 }
+const canShareFiles=f=>!!(navigator.canShare&&navigator.canShare({files:[f]})&&matchMedia('(pointer:coarse)').matches);
+async function emailWithPicture(){
+ say('Making your picture…');
+ const b=await resultsPicture();if(!b){location.href=mailHref();return}
+ const f=new File([b],'manager-pathway-results-'+new Date().toLocaleDateString('en-CA')+'.png',{type:'image/png'});
+ try{await navigator.share({files:[f],title:'My manager pathway map results',text:resultsText()+'\n\n(Copy in Tom Smyth: '+CC+')'});say('Done. If you chose Mail, add '+CC+' so Tom gets a copy.')}
+ catch(e){if(e.name==='AbortError')say('');else location.href=mailHref()}
+}
 async function savePicture(){
  say('Making your picture…');
  const b=await resultsPicture();if(!b){say('Sorry, the picture could not be made in this browser.');return}
@@ -646,6 +654,7 @@ async function savePicture(){
  const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=f;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);say('Saved '+f+'. Attach it to an email to share it.');
 }
 function mailHref(){return 'mailto:?cc='+encodeURIComponent(CC)+'&subject='+encodeURIComponent('My manager pathway map results')+'&body='+encodeURIComponent(resultsText())}
+try{window.__pic=new File([new Uint8Array(8)],'x.png',{type:'image/png'})}catch(e){}
 const say=t=>{const m=document.getElementById('sy-msg');if(m)m.textContent=t};
 const CC='ts@tom-smyth.com';let DL=null;
 DL={save:({filename,data})=>new Promise((ok,no)=>{try{const u=URL.createObjectURL(new Blob([data],{type:'text/plain'})),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500);ok()}catch(e){no(e)}})};
@@ -653,6 +662,7 @@ const diag=document.getElementById('diag');
 diag.addEventListener('change',e=>{const t=e.target;if(t.type==='checkbox'){const i=+t.dataset.y;if(t.checked)st.sym[i]=+document.getElementById('sy-r-'+i).value;else delete st.sym[i];applySym()}});
 diag.addEventListener('input',e=>{const t=e.target;if(t.type==='range'&&(+t.dataset.y in st.sym)){st.sym[+t.dataset.y]=+t.value;applySym()}});
 diag.addEventListener('click',e=>{
+ const ml=e.target.closest('#sy-mail');if(ml&&window.__pic&&canShareFiles(window.__pic)){e.preventDefault();emailWithPicture();return}
  const b=e.target.closest('button');if(!b)return;
  const top=()=>document.getElementById('map').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
  if(b.dataset.st!==undefined){select(+b.dataset.st,1);top()}
