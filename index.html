@@ -616,7 +616,7 @@ function brandFooter(c,W,y){
  c.fillStyle=BR.purple;c.beginPath();c.roundRect(56,y,W-112,128,18);c.fill();
  c.fillStyle='#fff';c.font='800 24px '+HF;c.fillText('Ready to build these skills with your team?',88,y+46);
  c.font='400 17px '+BF;c.fillStyle='#efe6f6';c.fillText('Tom Smyth runs leadership, management and team development workshops, on-site and virtually.',88,y+76);
- c.font='700 17px '+BF;c.fillStyle='#fff';c.fillText(CC+'   ·   '+siteUrl(),88,y+104);
+ c.font='700 17px '+BF;c.fillStyle='#fff';c.fillText(CC,88,y+104);
  c.fillStyle=BR.mute;c.font='400 14px '+BF;c.fillText('Tom Smyth – Transformational Change  ·  Dublin',56,y+164);
 }
 async function resultsPicture(){
@@ -672,7 +672,7 @@ async function mapCanvas(){
  const top=210,avH=H-top-70,s=Math.min((W-112)/MW,avH/MH),dw=MW*s,dh=MH*s;
  c.fillStyle='#fff';c.beginPath();c.roundRect((W-dw)/2-12,top-12,dw+24,dh+24,16);c.fill();
  c.drawImage(img,(W-dw)/2,top,dw,dh);
- c.fillStyle=BR.mute;c.font='400 14px '+BF;c.fillText('Tom Smyth – Transformational Change  ·  '+CC+'  ·  '+siteUrl(),56,H-28);
+ c.fillStyle=BR.mute;c.font='400 14px '+BF;c.fillText('Tom Smyth – Transformational Change  ·  '+CC,56,H-28);
  return cv;
 }
 function pdfFromJpegs(pages){
