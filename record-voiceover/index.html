@@ -108,17 +108,20 @@ draw();
 function ctx(){if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx}
 async function mic(){
  if(stream)return stream;
- stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true}});
+ stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true,channelCount:1}});
  return stream;
 }
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function segEnd(i){return i+1<LINES.length?LINES[i+1].t-0.35:TOTAL}
 async function playScene(i,withVoice){document.querySelector('.stage').scrollIntoView({behavior:'smooth',block:'start'});
  const l=LINES[i];vid.muted=true;vid.currentTime=Math.max(0,l.t-0.35);await vid.play().catch(()=>{});
- if(withVoice&&takes[i]){await sleep(350);const a=new Audio(takes[i].url);a.play()}
+ if(withVoice&&takes[i]){await sleep(350);playBuf(takes[i].buf)}
  const end=segEnd(i);
  await new Promise(r=>{const f=()=>{if(vid.currentTime>=end||vid.paused){vid.pause();vid.removeEventListener('timeupdate',f);r()}};vid.addEventListener('timeupdate',f)});
 }
+function normalize(buf){let pk=0;for(let c=0;c<buf.numberOfChannels;c++){const d=buf.getChannelData(c);for(let k=0;k<d.length;k++){const a=Math.abs(d[k]);if(a>pk)pk=a}}if(pk<1e-4)return buf;const g=Math.min(30,0.89/pk);for(let c=0;c<buf.numberOfChannels;c++){const d=buf.getChannelData(c);for(let k=0;k<d.length;k++)d[k]*=g}return buf}
+function releaseMic(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+function playBuf(buf,when){const c=ctx(),s=c.createBufferSource();s.buffer=buf;const g=c.createGain();g.gain.value=1;s.connect(g).connect(c.destination);s.start(when||0);return s}
 function pickType(){for(const t of ['audio/mp4','audio/webm;codecs=opus','audio/webm'])if(window.MediaRecorder&&MediaRecorder.isTypeSupported(t))return t;return ''}
 async function record(i){
  if(busy)return;busy=true;setButtons(false);
@@ -140,11 +143,12 @@ async function record(i){
   while(!stopNow&&(performance.now()-t0)/1000<dur){prog.style.width=Math.min(100,(performance.now()-t0)/10/dur)+'%';await sleep(50)}
   rec.stop();await stopped;vid.pause();prompt.classList.remove('rec');prog.style.width='0';
   const blob=new Blob(chunks,{type:rec.mimeType||type||'audio/mp4'});
-  const buf=await ctx().decodeAudioData(await blob.arrayBuffer());
+  releaseMic();
+  const buf=normalize(await ctx().decodeAudioData(await blob.arrayBuffer()));
   if(takes[i])URL.revokeObjectURL(takes[i].url);
   takes[i]={blob,url:URL.createObjectURL(blob),buf};
   ptxt.textContent='Got it. Listen back, or retake if you want another go.';
- }catch(e){ptxt.textContent='The microphone could not start. Check that this page is allowed to use it, then try again.';console.warn(e)}
+ }catch(e){releaseMic();ptxt.textContent='The microphone could not start. Check that this page is allowed to use it, then try again.';console.warn(e)}
  busy=false;draw();setButtons(true);
  ol.querySelector(`li[data-i="${i}"]`).scrollIntoView({behavior:'smooth',block:'center'});
 }
@@ -172,9 +176,9 @@ async function mixdown(){
 const missing=()=>takes.map((t,i)=>t?null:i+1).filter(Boolean);
 $('preview').onclick=async()=>{
  if(busy)return;const c=ctx();busy=true;setButtons(false);msg.textContent='Playing preview…';
- vid.currentTime=0;vid.muted=false;vid.volume=0.5;await vid.play().catch(()=>{});
+ vid.currentTime=0;vid.muted=false;vid.volume=0.35;await vid.play().catch(()=>{});
  const base=c.currentTime+0.05;
- takes.forEach((tk,i)=>{if(!tk)return;const s=c.createBufferSource();s.buffer=tk.buf;const g=c.createGain();g.gain.value=1.4;s.connect(g).connect(c.destination);s.start(base+LINES[i].t)});
+ takes.forEach((tk,i)=>{if(tk)playBuf(tk.buf,base+LINES[i].t)});
  await new Promise(r=>vid.onended=r);vid.muted=true;busy=false;setButtons(true);
  msg.textContent=missing().length?'Lines not recorded yet: '+missing().join(', '):'Sounds good? Press Send my voiceover.';
 };
