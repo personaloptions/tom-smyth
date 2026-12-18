@@ -582,8 +582,7 @@ function applySym(){
  if(!n){out.hidden=true;return}
  const max=Math.max(...sc.values()),rows=[...sc].filter(([id])=>id in byId).sort((a,b)=>b[1]-a[1]||byId[a[0]]-byId[b[0]]);
  out.hidden=false;
- out.innerHTML=`<p class="sy-h"><b>Where to focus</b>, from ${n} ${n===1?'answer':'answers'}. Stops matched by more answers, or by stronger ones, come first.</p><ol class="sy-rank">${rows.map(([id,v])=>{const s=S[byId[id]];return `<li><button type="button" data-st="${byId[id]}"><i style="background:${L[s.l[0]].c}"></i><span class="nm"><b>${esc(s.n)}</b><small>${esc(L[s.l[0]].name)} · ${LV[s.v]}</small></span><span class="bar"><span style="width:${Math.round(v/max*100)}%;background:${L[s.l[0]].c}"></span></span></button></li>`}).join('')}</ol><div class="sy-act"><button type="button" id="sy-map">Show on the map</button><button type="button" id="sy-dl" hidden>Download results</button><a class="btn" id="sy-mail" href="${esc(mailHref())}">Email my results</a><button type="button" id="sy-copy">Copy results</button><button type="button" id="sy-clear">Clear all</button></div><p class="sy-note">Emailed results copy in Tom Smyth at <b>${CC}</b>. If your email app doesn't open, use Copy results and paste them into an email to that address. <span id="sy-msg" role="status"></span></p>`;
- if(DL)document.getElementById('sy-dl').hidden=false;
+ out.innerHTML=`<p class="sy-h"><b>Where to focus</b>, from ${n} ${n===1?'answer':'answers'}. Stops matched by more answers, or by stronger ones, come first.</p><ol class="sy-rank">${rows.map(([id,v])=>{const s=S[byId[id]];return `<li><button type="button" data-st="${byId[id]}"><i style="background:${L[s.l[0]].c}"></i><span class="nm"><b>${esc(s.n)}</b><small>${esc(L[s.l[0]].name)} · ${LV[s.v]}</small></span><span class="bar"><span style="width:${Math.round(v/max*100)}%;background:${L[s.l[0]].c}"></span></span></button></li>`}).join('')}</ol><div class="sy-act"><button type="button" id="sy-map">Show on the map</button><button type="button" id="sy-pic">Save as picture</button><a class="btn" id="sy-mail" href="${esc(mailHref())}">Email my results</a><button type="button" id="sy-copy">Copy results</button><button type="button" id="sy-clear">Clear all</button></div><p class="sy-note">Save as picture makes an image of these results you can keep or attach to an email. Emailed results copy in Tom Smyth at <b>${CC}</b>. If your email app doesn't open, use Copy results and paste them into an email to that address. <span id="sy-msg" role="status"></span></p>`;
 }
 function resultsText(){
  const sc=st.focus||new Map(),d=new Date();
@@ -596,6 +595,55 @@ function resultsText(){
   ...(stop.length?['What I would like to stop:',...stop,'']:[]),
   'Where to focus, most needed first:',
   ...rows.map(([id,v],k)=>{const x=S[byId[id]];return `${k+1}. ${x.n} (${L[x.l[0]].name}, ${LV[x.v]})`})].join('\n');
+}
+async function resultsPicture(){
+ try{await Promise.all(['400','600','800','900'].map(w=>document.fonts.load(w+' 20px Overpass')))}catch(e){}
+ const sc=st.focus||new Map(),rows=[...sc].filter(([id])=>id in byId).sort((a,b)=>b[1]-a[1]||byId[a[0]]-byId[b[0]]),max=Math.max(1,...sc.values());
+ const W=1200,P=56,G=16,CW=(W-2*P-G)/2,F='Overpass,"Helvetica Neue",Arial,sans-serif';
+ const date=new Date().toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'});
+ const pick=q=>Object.entries(st.sym).filter(([i])=>SY[i].q===q).map(([i,v])=>[SY[i].t,LVL[v]]);
+ const groups=[['What I would like to see more of',pick('see')],['What I would like to stop',pick('stop')]].filter(g=>g[1].length);
+ const m=document.createElement('canvas').getContext('2d');
+ const wrap=(t,font,w)=>{m.font=font;const out=[];let ln='';for(const wd of t.split(' ')){const tr=ln?ln+' '+wd:wd;if(m.measureText(tr).width>w&&ln){out.push(ln);ln=wd}else ln=tr}if(ln)out.push(ln);return out};
+ const NF='800 21px '+F,SF='400 16px '+F,YF='400 18px '+F;
+ const cards=rows.map(([id,v])=>{const x=S[byId[id]],nm=wrap(x.n,NF,CW-56-110);return{x,v,nm,h:Math.max(84,40+nm.length*26+12)}});
+ const rowsH=[];for(let i=0;i<cards.length;i+=2)rowsH.push(Math.max(cards[i].h,cards[i+1]?.h||0));
+ const sym=groups.map(([h,it])=>[h,it.map(([t,l])=>wrap(t+'  ('+l+')',YF,W-2*P-28))]);
+ const symH=sym.reduce((a,[,it])=>a+40+it.reduce((b,l)=>b+l.length*27+6,0)+14,0);
+ const H=10+150+30+symH+50+rowsH.reduce((a,b)=>a+b+G,0)+20+90;
+ const cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;const c=cv.getContext('2d');c.scale(2,2);
+ c.fillStyle='#ffffff';c.fillRect(0,0,W,H);
+ lines.forEach((l,i)=>{c.fillStyle=l.c;c.fillRect(i*W/lines.length,0,W/lines.length+1,10)});
+ c.fillStyle='#14171f';c.fillRect(0,10,W,150);
+ c.lineWidth=7;c.strokeStyle='#e9a800';c.beginPath();c.arc(P+22,85,16,0,7);c.stroke();c.fillStyle='#1a5fd0';c.beginPath();c.roundRect(P+2,80,40,10,5);c.fill();
+ c.fillStyle='#fff';c.font='900 34px '+F;c.textBaseline='alphabetic';c.fillText('Where to focus',P+62,80);
+ c.font='600 18px '+F;c.fillStyle='#c9ced8';c.fillText('Manager Pathway  ·  '+date+'  ·  from '+Object.keys(st.sym).length+' answers',P+62,112);
+ let y=10+150+30;
+ c.textBaseline='alphabetic';
+ for(const [h,it] of sym){c.fillStyle='#14171f';c.font='800 20px '+F;c.fillText(h,P,y+24);y+=40;
+  for(const ls of it){c.fillStyle='#e9a800';c.beginPath();c.arc(P+7,y+14,5,0,7);c.fill();c.fillStyle='#14171f';c.font=YF;ls.forEach((t,k)=>c.fillText(t,P+24,y+20+k*27));y+=ls.length*27+6}
+  y+=14}
+ c.fillStyle='#14171f';c.font='800 20px '+F;c.fillText('Most needed first',P,y+24);c.font='400 16px '+F;c.fillStyle='#5b6170';
+ c.fillText('Stops matched by more answers, or by stronger ones, come first.',P+200,y+24);y+=50;
+ cards.forEach((cd,i)=>{const col=i%2,r=i>>1,x0=P+col*(CW+G),y0=y+rowsH.slice(0,r).reduce((a,b)=>a+b+G,0),h=rowsH[r],lc=L[cd.x.l[0]];
+  c.fillStyle='#f6f7f9';c.strokeStyle='#d9dce2';c.lineWidth=2;c.beginPath();c.roundRect(x0,y0,CW,h,14);c.fill();c.stroke();
+  c.fillStyle=lc.c;c.beginPath();c.arc(x0+28,y0+h/2,9,0,7);c.fill();
+  const ty=y0+h/2-(cd.nm.length*26+22)/2;c.fillStyle='#14171f';c.font=NF;cd.nm.forEach((t,k)=>c.fillText(t,x0+52,ty+20+k*26));
+  c.fillStyle='#5b6170';c.font=SF;c.fillText(lc.name+'  ·  '+LV[cd.x.v],x0+52,ty+cd.nm.length*26+20);
+  const bx=x0+CW-26-90,by=y0+h/2-5;c.fillStyle='#e3e5ea';c.beginPath();c.roundRect(bx,by,90,10,5);c.fill();c.fillStyle=lc.c;c.beginPath();c.roundRect(bx,by,Math.max(10,90*cd.v/max),10,5);c.fill()});
+ y+=rowsH.reduce((a,b)=>a+b+G,0)+20;
+ c.fillStyle='#d9dce2';c.fillRect(P,y,W-2*P,2);
+ c.fillStyle='#14171f';c.font='800 18px '+F;c.fillText('Tom Smyth  ·  leadership and personal development workshops',P,y+40);
+ c.fillStyle='#5b6170';c.font='400 16px '+F;c.fillText(location.host+location.pathname.replace(/index\.html$/,'')+'  ·  '+CC,P,y+66);
+ return new Promise(ok=>cv.toBlob(ok,'image/png'));
+}
+async function savePicture(){
+ say('Making your picture…');
+ const b=await resultsPicture();if(!b){say('Sorry, the picture could not be made in this browser.');return}
+ const f='manager-pathway-results-'+new Date().toLocaleDateString('en-CA')+'.png',file=new File([b],f,{type:'image/png'});
+ if(navigator.canShare&&navigator.canShare({files:[file]})&&matchMedia('(pointer:coarse)').matches){
+  try{await navigator.share({files:[file],title:'My manager pathway results'});say('Done. To send it to Tom, choose Mail and add '+CC+'.');return}catch(e){if(e.name==='AbortError'){say('');return}}}
+ const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=f;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);say('Saved '+f+'. Attach it to an email to share it.');
 }
 function mailHref(){return 'mailto:?cc='+encodeURIComponent(CC)+'&subject='+encodeURIComponent('My manager pathway map results')+'&body='+encodeURIComponent(resultsText())}
 const say=t=>{const m=document.getElementById('sy-msg');if(m)m.textContent=t};
@@ -610,6 +658,7 @@ diag.addEventListener('click',e=>{
  if(b.dataset.st!==undefined){select(+b.dataset.st,1);top()}
  else if(b.id==='sy-map')top();
  else if(b.id==='sy-clear'){st.sym={};applySym()}
+ else if(b.id==='sy-pic')savePicture();
  else if(b.id==='sy-copy'){navigator.clipboard.writeText(resultsText()).then(()=>say('Copied.'),()=>say('Copying was blocked here. Select the list above and copy it instead.'))}
  else if(b.id==='sy-dl'&&DL){const f='manager-pathway-results-'+new Date().toLocaleDateString('en-CA')+'.txt';DL.save({filename:f,data:resultsText()}).then(()=>say('Saved '+f+'.'),()=>say('The download was cancelled or blocked.'))}
 });
